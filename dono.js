@@ -176,6 +176,15 @@ document.getElementById("grade").addEventListener("click", async e => {
   finally { trava(); }
 });
 
+/* "VESTIDO", "vestido" e "Vestidos" viram a categoria que já existe; nova fica com só a 1ª letra maiúscula */
+const chaveCat = s => String(s).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim().replace(/(es|s)$/, "");
+function arrumaCategoria(txt, existentes) {
+  const igual = existentes.find(c => chaveCat(c) === chaveCat(txt));
+  if (igual) return igual;
+  const t = txt === txt.toUpperCase() ? txt.toLowerCase() : txt;
+  return t.charAt(0).toUpperCase() + t.slice(1);
+}
+
 /* ---------- formulário ---------- */
 function formulario(p) {
   const cats = [...new Set([...V.pecas.map(x => x.categoria), ...CATS])];
@@ -221,7 +230,7 @@ function formulario(p) {
     try {
       const id = p ? p.id : "p" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
       const arquivos = [], campos = {
-        nome, categoria: catTxt.charAt(0).toUpperCase() + catTxt.slice(1),
+        nome, categoria: arrumaCategoria(catTxt, cats),
         cor: $("dn-cor").value.trim() || "", cor_hex: $("dn-cor").value.trim() ? $("dn-corhex").value : "",
         preco: pr, preco_antigo: an, tamanhos: $("dn-tam").value.trim(),
         status: $("dn-status").value, destaque: $("dn-dest").checked

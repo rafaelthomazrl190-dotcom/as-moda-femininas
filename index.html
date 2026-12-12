@@ -566,7 +566,7 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !pMenu.hid
 pMenu.addEventListener("click", e => { if (e.target.closest("a")) fechaMenu(); });
 document.getElementById("menu-dono").addEventListener("click", async () => {
   fechaMenu();
-  if (!window.DONO) { const s = document.createElement("script"); s.src = "dono.js?v=1"; document.body.appendChild(s); await new Promise((ok, erro) => { s.onload = ok; s.onerror = erro; }).catch(() => alert("Não consegui abrir agora. Verifique a internet.")); }
+  if (!window.DONO) { const s = document.createElement("script"); s.src = "dono.js?v=3"; document.body.appendChild(s); await new Promise((ok, erro) => { s.onload = ok; s.onerror = erro; }).catch(() => alert("Não consegui abrir agora. Verifique a internet.")); }
   window.DONO && window.DONO.abrir();
 });
 
