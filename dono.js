@@ -3,7 +3,7 @@
    e as mudanças são gravadas no pecas.json do site pelo GitHub. Os clientes veem em cerca de 1 minuto. */
 (() => {
 "use strict";
-const REPO = "rafaelthomazrl190-dotcom/sistema-as-modas-femininas", RAMO = "main", API = "https://api.github.com";
+const REPO = "rafaelthomazrl190-dotcom/as-moda-femininas", RAMO = "main", API = "https://api.github.com";
 const V = window.VITRINE;
 const CATS = ["Vestidos", "Conjuntos", "Macacões", "Blusas", "Saias", "Calças", "Shorts", "Moda praia", "Bolsas", "Joias", "Aço inoxidável", "Acessórios"];
 const $ = id => document.getElementById(id);
