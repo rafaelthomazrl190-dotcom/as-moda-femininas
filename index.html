@@ -103,6 +103,23 @@ nav.menu a:hover{color:var(--on-cafe)} nav.menu a:hover::after{transform:scaleX(
 .wa-mini span{display:none}
 @media (min-width:560px){.wa-mini span{display:inline}}
 @media (min-width:900px){nav.menu{display:flex}}
+header.site .wrap > .wa-mini,nav.menu{margin-left:auto}
+.mais-menu{position:relative;margin-left:-6px}
+.marca small{white-space:nowrap}
+@media (max-width:420px){.marca small{letter-spacing:.14em;font-size:9.5px}.marca b{font-size:28px}header.site .wrap{gap:10px}.mais-menu{margin-left:-4px}}
+@media (max-width:359px){.marca small{letter-spacing:.08em}.wa-mini{padding:0 12px}}
+.pontos-btn{width:44px;height:44px;border-radius:50%;border:1px solid rgba(246,238,228,.25);background:none;color:var(--on-cafe);display:grid;place-items:center;cursor:pointer;transition:background .3s}
+.pontos-btn svg{width:20px;height:20px}
+.pontos-btn:hover,.pontos-btn[aria-expanded="true"]{background:rgba(246,238,228,.12)}
+.menu-mais{position:absolute;right:0;top:calc(100% + 10px);z-index:30;width:248px;background:var(--branco);color:var(--tinta);border-radius:18px;padding:8px;box-shadow:0 30px 60px -20px rgba(0,0,0,.55),0 0 0 1px rgba(42,24,19,.06);animation:abre .2s var(--ease)}
+@keyframes abre{from{opacity:0;transform:translateY(-6px)}}
+.menu-mais .menu-titulo{margin:6px 12px 4px;font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--tinta-2)}
+.menu-mais a,.menu-mais button{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:0 12px;border:0;border-radius:12px;background:none;text-decoration:none;font-size:15px;text-align:left;cursor:pointer;color:var(--tinta)}
+.menu-mais a:hover,.menu-mais button:hover{background:var(--creme)}
+.menu-mais hr{border:0;border-top:1px solid var(--linha);margin:6px 4px}
+.menu-mais .menu-dono{font-weight:700}
+.menu-mais .menu-dono svg{width:18px;height:18px;color:var(--vermelho)}
+.cafe .menu-mais :focus-visible{outline-color:var(--vermelho)}
 
 /* hero */
 .hero{text-align:center;padding:clamp(24px,5vw,56px) 0 clamp(64px,9vw,110px);overflow:hidden;position:relative}
@@ -163,6 +180,23 @@ section{scroll-margin-top:12px}
 .look h3{font-size:clamp(21px,2.6vw,25px)}
 .cor{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--tinta-2)}
 .cor i{width:12px;height:12px;border-radius:50%;box-shadow:0 0 0 1px rgba(0,0,0,.15)}
+div.foto{cursor:default}
+.look .cat{margin:0;font-size:11.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--vermelho)}
+.look .corpo h3{margin-top:-4px}
+.look .preco{font-weight:700;font-size:17px}
+.look .preco s{font-weight:400;font-size:14px;color:var(--tinta-2);margin-right:6px}
+.look .preco.consulta{font-weight:500;font-size:13.5px;color:var(--tinta-2)}
+.promo,.selo-vendida{position:absolute;left:10px;top:10px;padding:6px 11px;border-radius:999px;background:var(--amarelo);color:var(--tinta);font-size:12px;font-weight:700;pointer-events:none}
+.selo-vendida{background:var(--tinta);color:#fff}
+.look.vendida .foto img{filter:grayscale(.75);opacity:.6}
+.grade[aria-busy="true"]{min-height:60vh}
+.grade > .nota{grid-column:1/-1}
+.dono-acoes{margin-top:auto;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.dono-acoes button{min-height:42px;border-radius:12px;border:1px solid var(--linha);background:#fff;font-size:13.5px;font-weight:600;cursor:pointer;padding:0 6px}
+.dono-acoes button:hover{border-color:var(--tinta-2)}
+.dono-acoes .escuro{background:var(--tinta);color:#fff;border-color:var(--tinta)}
+.dono-acoes .ok{background:#1F7A4D;color:#fff;border-color:#1F7A4D}
+.dono-acoes .perigo{grid-column:1/-1;color:var(--vermelho);border-color:#f0c9ce;min-height:38px}
 .look .btn{margin-top:auto;min-height:46px;padding:0 10px;font-size:14px;width:100%;white-space:nowrap}
 @media (max-width:420px){.look .corpo{padding:14px 12px 14px}.look .btn{font-size:13px;gap:6px}}
 @media (max-width:359px){.look .btn .lk{display:none}}
@@ -253,6 +287,23 @@ footer.site a{color:var(--on-cafe);text-underline-offset:4px}
       <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .1-1.2c0-.1-.2-.2-.5-.3Z"/></svg>
       <span>WhatsApp</span>
     </a>
+    <div class="mais-menu">
+      <button class="pontos-btn" type="button" id="pontos-btn" aria-label="Mais opções" aria-haspopup="true" aria-expanded="false" aria-controls="menu-mais">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
+      </button>
+      <div class="menu-mais" id="menu-mais" role="menu" hidden>
+        <p class="menu-titulo">Cliente</p>
+        <a role="menuitem" data-wa="geral" href="#" target="_blank" rel="noopener">Falar no WhatsApp</a>
+        <a role="menuitem" href="#looks" data-fecha>Ver as peças</a>
+        <a role="menuitem" href="#loja" data-fecha>Onde fica a loja</a>
+        <a role="menuitem" href="https://www.instagram.com/a_s_moda_feminina/" target="_blank" rel="noopener">Instagram</a>
+        <hr>
+        <button role="menuitem" type="button" id="menu-dono" class="menu-dono">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+          <span>Acessar como dono</span>
+        </button>
+      </div>
+    </div>
   </div>
 </header>
 
@@ -307,9 +358,9 @@ footer.site a{color:var(--on-cafe);text-underline-offset:4px}
     <div class="secao-topo">
       <p class="eyebrow rv">Os looks</p>
       <h2 id="h-looks" class="rv" style="--d:.08s">Vestido de <em>verdade</em>,<br>antes de chegar a você.</h2>
-      <p class="lead rv" style="--d:.16s">Toque na foto para ver as costas. Gostou? “Quero este look” já manda a mensagem pronta para o nosso WhatsApp.</p>
+      <p class="lead rv" style="--d:.16s">Toque na foto para ver as costas. Gostou? “Eu quero” já manda a mensagem pronta para o nosso WhatsApp.</p>
     </div>
-    <div class="filtros rv" role="group" aria-label="Filtrar por cor" id="filtros"></div>
+    <div class="filtros" role="group" aria-label="Filtrar por categoria" id="filtros"></div>
     <div class="grade" id="grade"></div>
     <p class="nota rv">Chega peça nova toda hora no <a href="https://www.instagram.com/a_s_moda_feminina/" target="_blank" rel="noopener">Instagram @a_s_moda_feminina</a>.</p>
   </div>
@@ -423,20 +474,10 @@ const CONFIG = {
   horario: "",    // ex.: "Seg a sáb, 8h às 18h" [INSERIR]
   pagamento: ""   // ex.: "Pix, cartão e dinheiro." [INSERIR]
 };
-const CORES = { vermelho:["Vermelho","#C4162A"], amarelo:["Amarelo","#F1D27A"], preto:["Preto","#171110"], marrom:["Marrom","#5A3220"] };
-/* Looks: f = nº da foto (img/lookNN-frente.jpg e -costas.jpg). preco "" = não mostra. */
-const LOOKS = [
-  { f:8,  nome:"Vestido vermelho de babados",          cor:"vermelho", preco:"" },
-  { f:5,  nome:"Vestido amarelo de chiffon e renda",   cor:"amarelo",  preco:"" },
-  { f:3,  nome:"Vestido corset preto",                 cor:"preto",    preco:"" },
-  { f:1,  nome:"Macacão pantalona marrom",             cor:"marrom",   preco:"" },
-  { f:9,  nome:"Vestido vermelho tomara que caia",     cor:"vermelho", preco:"" },
-  { f:6,  nome:"Conjunto cropped e short amarelo",     cor:"amarelo",  preco:"" },
-  { f:4,  nome:"Conjunto tomara que caia preto",       cor:"preto",    preco:"" },
-  { f:2,  nome:"Conjunto de tule marrom",              cor:"marrom",   preco:"" },
-  { f:10, nome:"Conjunto vermelho com capa",           cor:"vermelho", preco:"" },
-  { f:7,  nome:"Conjunto amarelo com capa",            cor:"amarelo",  preco:"" }
-];
+/* As peças ficam em pecas.json e o dono muda pelo site (3 pontinhos > Acessar como dono).
+   Esta lista só aparece se o pecas.json não carregar. */
+const RESERVA = [[8,"Vestido vermelho de babados","Vestidos","Vermelho","#C4162A"],[5,"Vestido amarelo de chiffon e renda","Vestidos","Amarelo","#F1D27A"],[3,"Vestido corset preto","Vestidos","Preto","#171110"],[1,"Macacão pantalona marrom","Macacões","Marrom","#5A3220"],[9,"Vestido vermelho tomara que caia","Vestidos","Vermelho","#C4162A"],[6,"Conjunto cropped e short amarelo","Conjuntos","Amarelo","#F1D27A"],[4,"Conjunto tomara que caia preto","Conjuntos","Preto","#171110"],[2,"Conjunto de tule marrom","Conjuntos","Marrom","#5A3220"],[10,"Conjunto vermelho com capa","Conjuntos","Vermelho","#C4162A"],[7,"Conjunto amarelo com capa","Conjuntos","Amarelo","#F1D27A"]]
+  .map(([f, nome, categoria, cor, cor_hex]) => { const n = String(f).padStart(2, "0"); return { id: "look" + n, nome, categoria, cor, cor_hex, preco: null, preco_antigo: null, tamanhos: "", frente: `img/look${n}-frente.jpg`, costas: `img/look${n}-costas.jpg`, status: "disponivel", destaque: false }; });
 /* ========================================= */
 
 document.documentElement.classList.add("js");
@@ -455,39 +496,78 @@ document.getElementById("btn-mapa").href = "https://www.google.com/maps/search/?
 if (CONFIG.horario) document.getElementById("txt-horario").textContent = CONFIG.horario;
 if (CONFIG.pagamento) document.getElementById("txt-pagamento").textContent = CONFIG.pagamento;
 
-/* looks */
-const nn = n => String(n).padStart(2, "0");
+/* vitrine (lê pecas.json) */
 const grade = document.getElementById("grade");
-grade.innerHTML = LOOKS.map((l, i) => {
-  const [corNome, corHex] = CORES[l.cor];
-  return `<article class="look rv" data-cor="${l.cor}" style="--d:${(i % 4) * 0.06}s">
-    <button class="foto" type="button" aria-pressed="false" aria-label="Ver as costas: ${esc(l.nome)}">
-      <img class="frente" src="img/look${nn(l.f)}-frente.jpg" alt="${esc(l.nome)}, de frente, no provador da loja" width="900" height="1200" loading="lazy" decoding="async">
-      <img class="costas" src="img/look${nn(l.f)}-costas.jpg" alt="${esc(l.nome)}, de costas" width="900" height="1200" loading="lazy" decoding="async">
-      <span class="virar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.5 6.2L3 16M3 21v-5h5"/></svg><span class="txt">Ver costas</span></span>
-    </button>
+const filtros = document.getElementById("filtros");
+const brl = v => Number(v).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+const corSegura = h => /^#[0-9a-f]{6}$/i.test(h || "") ? h : "#b9a89a";
+const V = window.VITRINE = { pecas: [], filtro: "Todas", dono: false, fotosLocais: {} };
+const fotoDe = (p, lado) => V.fotosLocais[p.id + lado] || p[lado];
+
+function cartao(p, i) {
+  const vendida = p.status !== "disponivel";
+  const costas = p.costas ? `<img class="costas" src="${esc(fotoDe(p, "costas"))}" alt="${esc(p.nome)}, de costas" width="900" height="1200" loading="lazy" decoding="async">
+      <span class="virar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.5 6.2L3 16M3 21v-5h5"/></svg><span class="txt">Ver costas</span></span>` : "";
+  const abre = p.costas ? `<button class="foto" type="button" aria-pressed="false" aria-label="Ver as costas: ${esc(p.nome)}">` : `<div class="foto">`;
+  const detalhes = [p.cor ? `<i style="background:${corSegura(p.cor_hex)}" aria-hidden="true"></i>${esc(p.cor)}` : "", p.tamanhos ? `Tam. ${esc(p.tamanhos)}` : ""].filter(Boolean).join(" · ");
+  const preco = p.preco != null ? `<div class="preco">${p.preco_antigo ? `<s>${brl(p.preco_antigo)}</s>` : ""}${brl(p.preco)}</div>` : "";
+  const pedido = `Olá! Vim pelo site e quero esta peça: ${p.nome}${p.preco != null ? " (" + brl(p.preco) + ")" : ""}. Ainda tem?`;
+  const acoesDono = V.dono ? `<div class="dono-acoes">
+        <button type="button" data-acao="editar">Editar</button>
+        ${vendida ? `<button type="button" data-acao="voltar" class="ok">Pôr à venda</button>` : `<button type="button" data-acao="vender" class="escuro">Vendida</button>`}
+        <button type="button" data-acao="remover" class="perigo">Remover</button>
+      </div>` : "";
+  return `<article class="look rv${vendida ? " vendida" : ""}" data-id="${esc(p.id)}" style="--d:${(i % 4) * 0.06}s">
+    ${abre}
+      <img class="frente" src="${esc(fotoDe(p, "frente"))}" alt="${esc(p.nome)}" width="900" height="1200" loading="lazy" decoding="async">
+      ${costas}
+      ${vendida ? `<span class="selo-vendida">Vendida</span>` : p.preco_antigo && p.preco != null ? `<span class="promo">Promoção</span>` : ""}
+    ${p.costas ? "</button>" : "</div>"}
     <div class="corpo">
-      <h3>${esc(l.nome)}</h3>
-      <div class="cor"><i style="background:${corHex}" aria-hidden="true"></i>${corNome}${l.preco ? ` · <strong>${esc(l.preco)}</strong>` : ""}</div>
-      <a class="btn" href="${wa("Olá! Vim pelo site e quero o " + l.nome.toLowerCase() + ". Tem no meu tamanho?")}" target="_blank" rel="noopener">Quero este<span class="lk">&nbsp;look</span></a>
+      <p class="cat">${esc(p.categoria)}</p>
+      <h3>${esc(p.nome)}</h3>
+      ${detalhes ? `<div class="cor">${detalhes}</div>` : ""}
+      ${preco || `<div class="preco consulta">Consulte no WhatsApp</div>`}
+      ${V.dono ? acoesDono : `<a class="btn" href="${wa(pedido)}" target="_blank" rel="noopener">Eu quero</a>`}
     </div>
   </article>`;
-}).join("");
+}
+V.desenha = function () {
+  const lista = V.pecas.filter(p => V.dono || p.status === "disponivel")
+    .sort((a, b) => (b.destaque === true) - (a.destaque === true));
+  const cats = [...new Set(lista.map(p => p.categoria))];
+  if (!cats.includes(V.filtro)) V.filtro = "Todas";
+  filtros.hidden = cats.length < 2;
+  filtros.innerHTML = ["Todas", ...cats].map(c => `<button type="button" data-f="${esc(c)}" aria-pressed="${c === V.filtro}">${esc(c)}</button>`).join("");
+  const vis = lista.filter(p => V.filtro === "Todas" || p.categoria === V.filtro);
+  grade.innerHTML = vis.length ? vis.map(cartao).join("") : `<p class="nota">As peças novas estão chegando. Chame no WhatsApp para ver o que tem hoje.</p>`;
+  grade.querySelectorAll(".rv").forEach(el => window.observa ? window.observa(el) : el.classList.add("in"));
+};
 grade.addEventListener("click", e => {
-  const b = e.target.closest(".foto"); if (!b) return;
+  const b = e.target.closest("button.foto"); if (!b) return;
   const card = b.closest(".look"); const v = card.classList.toggle("virado");
   b.setAttribute("aria-pressed", v); b.setAttribute("aria-label", (v ? "Ver a frente: " : "Ver as costas: ") + card.querySelector("h3").textContent);
   b.querySelector(".txt").textContent = v ? "Ver frente" : "Ver costas";
 });
+filtros.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; V.filtro = b.dataset.f; V.desenha(); });
+grade.setAttribute("aria-busy", "true");
+fetch("pecas.json?t=" + Date.now(), { cache: "no-store" })
+  .then(r => { if (!r.ok) throw 0; return r.json(); })
+  .then(l => { if (!Array.isArray(l)) throw 0; V.pecas = l; })
+  .catch(() => { V.pecas = RESERVA; })
+  .finally(() => { grade.removeAttribute("aria-busy"); V.desenha(); });
 
-/* filtros por cor */
-const filtros = document.getElementById("filtros");
-const opts = [["todos", "Todos", null], ...Object.entries(CORES).map(([k, v]) => [k, v[0], v[1]])];
-filtros.innerHTML = opts.map(([k, n, hex], i) => `<button type="button" data-f="${k}" aria-pressed="${i === 0}">${hex ? `<i style="background:${hex}" aria-hidden="true"></i>` : ""}${n}</button>`).join("");
-filtros.addEventListener("click", e => {
-  const b = e.target.closest("button"); if (!b) return;
-  filtros.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b));
-  document.querySelectorAll(".look").forEach(c => { c.hidden = !(b.dataset.f === "todos" || c.dataset.cor === b.dataset.f); if (!c.hidden) c.classList.add("in"); });
+/* 3 pontinhos */
+const pBtn = document.getElementById("pontos-btn"), pMenu = document.getElementById("menu-mais");
+const fechaMenu = () => { pMenu.hidden = true; pBtn.setAttribute("aria-expanded", "false"); };
+pBtn.addEventListener("click", e => { e.stopPropagation(); const abrir = pMenu.hidden; pMenu.hidden = !abrir; pBtn.setAttribute("aria-expanded", abrir); if (abrir) pMenu.querySelector("a,button").focus(); });
+document.addEventListener("click", e => { if (!pMenu.hidden && !e.target.closest(".mais-menu")) fechaMenu(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !pMenu.hidden) { fechaMenu(); pBtn.focus(); } });
+pMenu.addEventListener("click", e => { if (e.target.closest("a")) fechaMenu(); });
+document.getElementById("menu-dono").addEventListener("click", async () => {
+  fechaMenu();
+  if (!window.DONO) { const s = document.createElement("script"); s.src = "dono.js?v=1"; document.body.appendChild(s); await new Promise((ok, erro) => { s.onload = ok; s.onerror = erro; }).catch(() => alert("Não consegui abrir agora. Verifique a internet.")); }
+  window.DONO && window.DONO.abrir();
 });
 
 /* espelho: lâmpadas de camarim + troca de fotos */
@@ -517,7 +597,8 @@ document.addEventListener("visibilitychange", () => document.hidden ? clearInter
 
 /* entrada ao rolar */
 const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { rootMargin: "0px 0px -8% 0px" });
-document.querySelectorAll(".rv").forEach(el => reduz ? el.classList.add("in") : io.observe(el));
+window.observa = el => reduz ? el.classList.add("in") : io.observe(el);
+document.querySelectorAll(".rv").forEach(window.observa);
 </script>
 </body>
 </html>
