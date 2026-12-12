@@ -12,7 +12,8 @@
   "costas": "img/look08-costas.jpg",
   "status": "disponivel",
   "destaque": true,
-  "criado": "2026-12-12"
+  "criado": "2026-12-12",
+  "estoque": 2
  },
  {
   "id": "look05",
