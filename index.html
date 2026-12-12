@@ -197,6 +197,11 @@ div.foto{cursor:default}
 .dono-acoes .escuro{background:var(--tinta);color:#fff;border-color:var(--tinta)}
 .dono-acoes .ok{background:#1F7A4D;color:#fff;border-color:#1F7A4D}
 .dono-acoes .perigo{grid-column:1/-1;color:var(--vermelho);border-color:#f0c9ce;min-height:38px}
+.estoque-dono{font-size:13.5px;color:var(--tinta-2);margin:2px 0 10px;padding:8px 10px;border-radius:10px;background:#fff;border:1px solid var(--linha)}
+.estoque-dono b{color:var(--tinta);font-size:15px}
+.estoque-dono.baixo{background:#FFF6DC;border-color:#EBD08A}
+.estoque-dono.zero{background:#FCE8EA;border-color:#f0c9ce;color:#8A0F1C}
+.ultimas{margin:-2px 0 10px;font-size:13px;font-weight:700;color:var(--vermelho)}
 .look .btn{margin-top:auto;min-height:46px;padding:0 10px;font-size:14px;width:100%;white-space:nowrap}
 @media (max-width:420px){.look .corpo{padding:14px 12px 14px}.look .btn{font-size:13px;gap:6px}}
 @media (max-width:359px){.look .btn .lk{display:none}}
@@ -301,6 +306,10 @@ footer.site a{color:var(--on-cafe);text-underline-offset:4px}
         <button role="menuitem" type="button" id="menu-dono" class="menu-dono">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
           <span>Acessar como dono</span>
+        </button>
+        <button role="menuitem" type="button" id="menu-estoque" class="menu-dono">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5V8Z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg>
+          <span>Estoque</span>
         </button>
       </div>
     </div>
@@ -504,36 +513,48 @@ const corSegura = h => /^#[0-9a-f]{6}$/i.test(h || "") ? h : "#b9a89a";
 const V = window.VITRINE = { pecas: [], filtro: "Todas", dono: false, fotosLocais: {} };
 const fotoDe = (p, lado) => V.fotosLocais[p.id + lado] || p[lado];
 
+/* estoque: número de unidades; vazio (null) = não controla. 0 = esgotada (some para os clientes) */
+const temEstoque = p => p.estoque != null && p.estoque !== "";
+const esgotada = p => temEstoque(p) && Number(p.estoque) <= 0;
+V.aVenda = p => p.status === "disponivel" && !esgotada(p);
 function cartao(p, i) {
-  const vendida = p.status !== "disponivel";
+  const vendida = p.status !== "disponivel" || esgotada(p);
+  const qtd = temEstoque(p) ? Number(p.estoque) : null;
   const costas = p.costas ? `<img class="costas" src="${esc(fotoDe(p, "costas"))}" alt="${esc(p.nome)}, de costas" width="900" height="1200" loading="lazy" decoding="async">
       <span class="virar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.5 6.2L3 16M3 21v-5h5"/></svg><span class="txt">Ver costas</span></span>` : "";
   const abre = p.costas ? `<button class="foto" type="button" aria-pressed="false" aria-label="Ver as costas: ${esc(p.nome)}">` : `<div class="foto">`;
   const detalhes = [p.cor ? `<i style="background:${corSegura(p.cor_hex)}" aria-hidden="true"></i>${esc(p.cor)}` : "", p.tamanhos ? `Tam. ${esc(p.tamanhos)}` : ""].filter(Boolean).join(" · ");
   const preco = p.preco != null ? `<div class="preco">${p.preco_antigo ? `<s>${brl(p.preco_antigo)}</s>` : ""}${brl(p.preco)}</div>` : "";
   const pedido = `Olá! Vim pelo site e quero esta peça: ${p.nome}${p.preco != null ? " (" + brl(p.preco) + ")" : ""}. Ainda tem?`;
-  const acoesDono = V.dono ? `<div class="dono-acoes">
+  const botaoVenda = p.status !== "disponivel" ? `<button type="button" data-acao="voltar" class="ok">Pôr à venda</button>`
+    : qtd === 0 ? `<button type="button" data-acao="repor" class="ok">Repor estoque</button>`
+    : qtd != null ? `<button type="button" data-acao="vendeu1" class="escuro">Vendeu 1</button>`
+    : `<button type="button" data-acao="vender" class="escuro">Vendida</button>`;
+  const acoesDono = V.dono ? `<div class="estoque-dono${qtd === 0 ? " zero" : qtd != null && qtd <= 2 ? " baixo" : ""}">${qtd == null ? "Estoque: não controlado" : `Estoque: <b>${qtd}</b> ${qtd === 1 ? "unidade" : "unidades"}`}</div>
+      <div class="dono-acoes">
         <button type="button" data-acao="editar">Editar</button>
-        ${vendida ? `<button type="button" data-acao="voltar" class="ok">Pôr à venda</button>` : `<button type="button" data-acao="vender" class="escuro">Vendida</button>`}
+        ${botaoVenda}
         <button type="button" data-acao="remover" class="perigo">Remover</button>
       </div>` : "";
+  const ultimas = !V.dono && qtd != null && qtd > 0 && qtd <= 3 ? `<p class="ultimas">${qtd === 1 ? "Última unidade" : `Últimas ${qtd} unidades`}</p>` : "";
   return `<article class="look rv${vendida ? " vendida" : ""}" data-id="${esc(p.id)}" style="--d:${(i % 4) * 0.06}s">
     ${abre}
       <img class="frente" src="${esc(fotoDe(p, "frente"))}" alt="${esc(p.nome)}" width="900" height="1200" loading="lazy" decoding="async">
       ${costas}
-      ${vendida ? `<span class="selo-vendida">Vendida</span>` : p.preco_antigo && p.preco != null ? `<span class="promo">Promoção</span>` : ""}
+      ${p.status !== "disponivel" ? `<span class="selo-vendida">Vendida</span>` : qtd === 0 ? `<span class="selo-vendida">Esgotada</span>` : p.preco_antigo && p.preco != null ? `<span class="promo">Promoção</span>` : ""}
     ${p.costas ? "</button>" : "</div>"}
     <div class="corpo">
       <p class="cat">${esc(p.categoria)}</p>
       <h3>${esc(p.nome)}</h3>
       ${detalhes ? `<div class="cor">${detalhes}</div>` : ""}
       ${preco || `<div class="preco consulta">Consulte no WhatsApp</div>`}
+      ${ultimas}
       ${V.dono ? acoesDono : `<a class="btn" href="${wa(pedido)}" target="_blank" rel="noopener">Eu quero</a>`}
     </div>
   </article>`;
 }
 V.desenha = function () {
-  const lista = V.pecas.filter(p => V.dono || p.status === "disponivel")
+  const lista = V.pecas.filter(p => V.dono || V.aVenda(p))
     .sort((a, b) => (b.destaque === true) - (a.destaque === true));
   const cats = [...new Set(lista.map(p => p.categoria))];
   if (!cats.includes(V.filtro)) V.filtro = "Todas";
@@ -564,11 +585,13 @@ pBtn.addEventListener("click", e => { e.stopPropagation(); const abrir = pMenu.h
 document.addEventListener("click", e => { if (!pMenu.hidden && !e.target.closest(".mais-menu")) fechaMenu(); });
 document.addEventListener("keydown", e => { if (e.key === "Escape" && !pMenu.hidden) { fechaMenu(); pBtn.focus(); } });
 pMenu.addEventListener("click", e => { if (e.target.closest("a")) fechaMenu(); });
-document.getElementById("menu-dono").addEventListener("click", async () => {
+const abreDono = alvo => async () => {
   fechaMenu();
-  if (!window.DONO) { const s = document.createElement("script"); s.src = "dono.js?v=3"; document.body.appendChild(s); await new Promise((ok, erro) => { s.onload = ok; s.onerror = erro; }).catch(() => alert("Não consegui abrir agora. Verifique a internet.")); }
-  window.DONO && window.DONO.abrir();
-});
+  if (!window.DONO) { const s = document.createElement("script"); s.src = "dono.js?v=4"; document.body.appendChild(s); await new Promise((ok, erro) => { s.onload = ok; s.onerror = erro; }).catch(() => alert("Não consegui abrir agora. Verifique a internet.")); }
+  window.DONO && window.DONO.abrir(alvo);
+};
+document.getElementById("menu-dono").addEventListener("click", abreDono("pecas"));
+document.getElementById("menu-estoque").addEventListener("click", abreDono("estoque"));
 
 /* espelho: lâmpadas de camarim + troca de fotos */
 const reduz = matchMedia("(prefers-reduced-motion: reduce)").matches;

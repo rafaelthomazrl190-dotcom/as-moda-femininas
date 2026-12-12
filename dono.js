@@ -3,7 +3,7 @@
    e as mudanças são gravadas no pecas.json do site pelo GitHub. Os clientes veem em cerca de 1 minuto. */
 (() => {
 "use strict";
-const REPO = "rafaelthomazrl190-dotcom/as-moda-itacoatiara", RAMO = "main", API = "https://api.github.com";
+const REPO = "rafaelthomazrl190-dotcom/sistema-as-modas-femininas", RAMO = "main", API = "https://api.github.com";
 const V = window.VITRINE;
 const CATS = ["Vestidos", "Conjuntos", "Macacões", "Blusas", "Saias", "Calças", "Shorts", "Moda praia", "Bolsas", "Joias", "Aço inoxidável", "Acessórios"];
 const $ = id => document.getElementById(id);
@@ -47,10 +47,31 @@ document.head.insertAdjacentHTML("beforeend", `<style>
 .dn-barra .wrap{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:56px;flex-wrap:wrap;padding:6px 0}
 .dn-barra b{font-size:14.5px}
 .dn-barra span{font-size:13px;opacity:.85}
-@media (max-width:620px){.dn-barra span{display:none}.dn-barra .wrap{flex-wrap:nowrap}}
+@media (max-width:620px){.dn-barra span{display:none}.dn-barra .wrap{flex-wrap:nowrap}.dn-barra b{white-space:nowrap}}
+@media (max-width:360px){.dn-barra button{padding:0 10px;font-size:12.5px}.dn-barra .wrap>div:last-child{gap:5px!important}}
 .dn-barra button{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,.5);background:none;color:#fff;font:700 13.5px var(--sans);cursor:pointer}
 .dn-barra button.cheio{background:#fff;color:var(--vermelho);border-color:#fff}
 .dn-toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:120;background:var(--tinta);color:#fff;padding:12px 18px;border-radius:999px;font:14.5px var(--sans);max-width:calc(100% - 32px);text-align:center;box-shadow:0 10px 30px -10px rgba(0,0,0,.5)}
+.dn-resumo{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:16px 20px 4px}
+.dn-resumo div{background:var(--branco);border:1px solid var(--linha);border-radius:14px;padding:10px 12px}
+.dn-resumo b{display:block;font-family:var(--serif);font-weight:400;font-size:28px;line-height:1.1}
+.dn-resumo span{font-size:12.5px;color:var(--tinta-2)}
+.dn-resumo .alerta b{color:var(--vermelho)}
+.dn-busca{padding:12px 20px 0}
+.dn-busca input{width:100%;min-height:46px;padding:10px 14px;border-radius:12px;border:1px solid var(--linha);background:#fff;font:16px var(--sans)}
+.dn-lista{list-style:none;margin:0;padding:12px 20px 120px;display:grid;gap:8px}
+.dn-item{display:grid;grid-template-columns:52px 1fr auto;gap:12px;align-items:center;background:var(--branco);border:1px solid var(--linha);border-radius:14px;padding:8px 10px}
+.dn-item.mudou{border-color:var(--tinta);box-shadow:0 0 0 2px rgba(42,24,19,.08)}
+.dn-item img{width:52px;height:66px;object-fit:cover;border-radius:8px}
+.dn-item h3{font:600 14.5px/1.25 var(--sans);margin:0}
+.dn-item p{margin:2px 0 0;font-size:12.5px;color:var(--tinta-2)}
+.dn-item p.zero{color:var(--vermelho);font-weight:700}.dn-item p.baixo{color:#8A6A10;font-weight:700}
+.dn-qtd{display:flex;align-items:center;gap:4px}
+.dn-qtd button{width:40px;height:40px;border-radius:50%;border:1px solid var(--linha);background:#fff;font:700 20px var(--sans);color:var(--tinta);cursor:pointer;line-height:1}
+.dn-qtd input{width:56px;height:40px;text-align:center;border-radius:10px;border:1px solid var(--linha);font:700 16px var(--sans);color:var(--tinta);padding:0 4px}
+.dn-rodape{position:fixed;bottom:0;right:0;width:min(100%,560px);background:var(--creme);border-top:1px solid var(--linha);padding:12px 20px calc(12px + env(safe-area-inset-bottom));display:flex;gap:10px;align-items:center;z-index:3}
+.dn-rodape small{flex:1;font-size:13px;color:var(--tinta-2)}
+@media (max-width:420px){.dn-item{grid-template-columns:44px 1fr;}.dn-item img{width:44px;height:56px}.dn-qtd{grid-column:1/-1;justify-content:flex-end}}
 .dn-trava{position:fixed;inset:0;z-index:110;background:rgba(255,251,245,.7);display:grid;place-items:center;font:700 16px var(--sans);color:var(--tinta)}
 </style>`);
 
@@ -124,7 +145,7 @@ async function reduzFoto(arquivo) {
 }
 
 /* ---------- entrar / sair ---------- */
-function telaSenha() {
+function telaSenha(depois) {
   const { f, fecha } = fundo(`<div class="dn-caixa" role="dialog" aria-modal="true" aria-labelledby="dn-t">
     <h2 id="dn-t">Acesso do dono</h2><p>Digite a senha para adicionar, editar e remover peças.</p>
     <form id="dn-entrar" novalidate><div id="dn-m"></div>
@@ -138,7 +159,7 @@ function telaSenha() {
     try {
       const k = await destrava($("dn-senha").value);
       chave = k; await gh(`/repos/${REPO}`);
-      sessionStorage.setItem("asmoda_dono", chave); fecha(); entra();
+      sessionStorage.setItem("asmoda_dono", chave); fecha(); entra(depois);
     } catch (err) {
       chave = null;
       $("dn-m").innerHTML = `<div class="dn-msg">${err.message === "senha" ? "Senha errada." : err.message === "sem-acesso" ? "O acesso do dono ainda não foi configurado." : err.message === "chave" ? "O acesso do dono expirou. Fale com quem fez o site." : "Não consegui conferir agora. Verifique a internet."}</div>`;
@@ -146,13 +167,15 @@ function telaSenha() {
     } finally { b.disabled = false; b.textContent = "Entrar"; }
   };
 }
-function entra() {
+function entra(depois) {
   V.dono = true; V.desenha();
-  if (!$("dn-barra")) document.body.insertAdjacentHTML("afterbegin", `<div class="dn-barra" id="dn-barra"><div class="wrap"><div><b>Modo dono</b> <span>· as mudanças aparecem para os clientes em ~1 minuto</span></div><div style="display:flex;gap:8px"><button type="button" class="cheio" id="dn-nova">+ Adicionar peça</button><button type="button" id="dn-sair">Sair</button></div></div></div>`);
+  if (!$("dn-barra")) document.body.insertAdjacentHTML("afterbegin", `<div class="dn-barra" id="dn-barra"><div class="wrap"><div><b>Modo dono</b> <span>· as mudanças aparecem para os clientes em ~1 minuto</span></div><div style="display:flex;gap:8px"><button type="button" class="cheio" id="dn-nova">+ Peça</button><button type="button" id="dn-est">Estoque</button><button type="button" id="dn-sair">Sair</button></div></div></div>`);
   $("dn-nova").onclick = () => formulario(null);
+  $("dn-est").onclick = () => telaEstoque();
   $("dn-sair").onclick = () => { sai(); toast("Você saiu do modo dono."); };
-  document.getElementById("looks").scrollIntoView({ behavior: "smooth" });
   const item = $("menu-dono"); item.querySelector("span").textContent = "Adicionar peça (modo dono)";
+  if (depois === "estoque") return telaEstoque();
+  document.getElementById("looks").scrollIntoView({ behavior: "smooth" });
   toast("Pronto! Você está no modo dono. As mudanças aparecem para os clientes em ~1 minuto.");
 }
 function sai() {
@@ -165,6 +188,17 @@ document.getElementById("grade").addEventListener("click", async e => {
   const b = e.target.closest(".dono-acoes button"); if (!b || !V.dono) return;
   const id = b.closest(".look").dataset.id; const p = V.pecas.find(x => x.id === id); if (!p) return;
   if (b.dataset.acao === "editar") return formulario(p);
+  if (b.dataset.acao === "repor") return telaEstoque(p.id);
+  if (b.dataset.acao === "vendeu1") {
+    trava("Salvando…");
+    try {
+      let resta = 0;
+      await grava(l => l.map(x => { if (x.id !== id) return x; resta = Math.max(0, Number(x.estoque || 0) - 1); return { ...x, estoque: resta }; }), [], `Vendeu 1: ${p.nome}`);
+      toast(resta === 0 ? "Vendeu a última! A peça ficou esgotada e some para os clientes." : `Pronto. Restam ${resta} no estoque.`);
+    } catch (err) { toast(erroTexto(err)); }
+    finally { trava(); }
+    return;
+  }
   if (b.dataset.acao === "remover" && !confirm(`Remover “${p.nome}” do site?\n\nSe ela só foi vendida, use “Vendida”: assim ela some para os clientes e fica guardada aqui.`)) return;
   const novo = { vender: "vendido", voltar: "disponivel" }[b.dataset.acao];
   trava("Salvando…");
@@ -204,7 +238,11 @@ function formulario(p) {
       </div>
       <div class="dn-campo" style="margin-top:-8px"><small>Sem preço, aparece “Consulte no WhatsApp”. O preço antigo aparece riscado, como promoção.</small></div>
       <div class="dn-campo"><label for="dn-cor">Cor</label><div class="dn-cor"><input id="dn-cor" maxlength="40" value="${esc(p?.cor)}" placeholder="Ex.: Vermelho"><input id="dn-corhex" type="color" value="${esc(p?.cor_hex || "#C4162A")}" aria-label="Escolher a cor"></div></div>
-      <div class="dn-campo"><label for="dn-tam">Tamanhos</label><input id="dn-tam" maxlength="60" value="${esc(p?.tamanhos)}" placeholder="Ex.: P, M, G ou Único"></div>
+      <div class="dn-duas">
+        <div class="dn-campo"><label for="dn-tam">Tamanhos</label><input id="dn-tam" maxlength="60" value="${esc(p?.tamanhos)}" placeholder="Ex.: P, M, G"></div>
+        <div class="dn-campo"><label for="dn-qtd">Estoque (unidades)</label><input id="dn-qtd" type="number" inputmode="numeric" min="0" step="1" value="${p?.estoque ?? ""}" placeholder="Ex.: 5"></div>
+      </div>
+      <div class="dn-campo" style="margin-top:-8px"><small>Com estoque 0 a peça aparece como esgotada e some para os clientes. Deixe vazio se não quiser controlar.</small></div>
       <div class="dn-campo"><label for="dn-status">Situação</label><select id="dn-status"><option value="disponivel">À venda (aparece no site)</option><option value="vendido">Vendida (some para os clientes)</option></select></div>
       <label class="dn-marca"><input type="checkbox" id="dn-dest" ${p?.destaque ? "checked" : ""}> Destaque (aparece primeiro)</label>
       <button class="btn dn-cheio" type="submit" style="margin-top:10px">Salvar peça</button>
@@ -226,13 +264,15 @@ function formulario(p) {
     if (!catTxt) return aviso("Escolha ou escreva a categoria.");
     if (Number.isNaN(pr) || Number.isNaN(an)) return aviso("O preço precisa ser só número, por exemplo 129,90.");
     if (an != null && (pr == null || an <= pr)) return aviso("O preço antigo precisa ser maior que o preço atual.");
+    const qtdTxt = $("dn-qtd").value.trim(), qtd = qtdTxt === "" ? null : Number(qtdTxt);
+    if (qtd != null && (!Number.isInteger(qtd) || qtd < 0)) return aviso("O estoque precisa ser um número inteiro, como 0, 3 ou 10.");
     const b = e.target.querySelector("[type=submit]"); b.disabled = true; b.textContent = "Salvando…";
     try {
       const id = p ? p.id : "p" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
       const arquivos = [], campos = {
         nome, categoria: arrumaCategoria(catTxt, cats),
         cor: $("dn-cor").value.trim() || "", cor_hex: $("dn-cor").value.trim() ? $("dn-corhex").value : "",
-        preco: pr, preco_antigo: an, tamanhos: $("dn-tam").value.trim(),
+        preco: pr, preco_antigo: an, tamanhos: $("dn-tam").value.trim(), estoque: qtd,
         status: $("dn-status").value, destaque: $("dn-dest").checked
       };
       for (const lado of ["frente", "costas"]) {
@@ -252,7 +292,80 @@ function formulario(p) {
   };
 }
 
+/* ---------- estoque ---------- */
+function telaEstoque(foco) {
+  const qtdDe = p => p.estoque == null || p.estoque === "" ? null : Number(p.estoque);
+  const novo = {}; // id -> quantidade nova (null = não controla)
+  const atual = p => (p.id in novo ? novo[p.id] : qtdDe(p));
+  const { f, fecha } = fundo(`<div class="dn-gaveta" role="dialog" aria-modal="true" aria-labelledby="dn-et">
+    <header><h2 id="dn-et">Estoque</h2><button class="dn-x" type="button" data-fechar aria-label="Fechar">×</button></header>
+    <div class="dn-resumo" id="dn-res"></div>
+    <div class="dn-busca"><input id="dn-q" type="search" placeholder="Procurar peça" aria-label="Procurar peça"></div>
+    <ul class="dn-lista" id="dn-lista"></ul>
+    <div class="dn-rodape"><small id="dn-falta">Use − e + ou digite a quantidade.</small><button class="btn" type="button" id="dn-salva-est" disabled>Salvar estoque</button></div>
+  </div>`, true);
+  const resumo = () => {
+    const ps = V.pecas.filter(p => p.status === "disponivel");
+    const tot = ps.reduce((s, p) => s + (atual(p) || 0), 0);
+    const zero = ps.filter(p => atual(p) === 0).length, baixo = ps.filter(p => { const q = atual(p); return q != null && q > 0 && q <= 2; }).length;
+    $("dn-res").innerHTML = `<div><b>${tot}</b><span>unidades no total</span></div><div class="${baixo ? "alerta" : ""}"><b>${baixo}</b><span>acabando (1 ou 2)</span></div><div class="${zero ? "alerta" : ""}"><b>${zero}</b><span>esgotadas</span></div>`;
+    const n = Object.keys(novo).length;
+    $("dn-salva-est").disabled = !n; $("dn-falta").textContent = n ? `${n} ${n === 1 ? "peça alterada" : "peças alteradas"}, falta salvar.` : "Use − e + ou digite a quantidade.";
+  };
+  const linha = p => {
+    const q = atual(p);
+    const sit = p.status !== "disponivel" ? `<p>Vendida</p>` : q == null ? `<p>Sem controle de estoque</p>` : q === 0 ? `<p class="zero">Esgotada · some para os clientes</p>` : q <= 2 ? `<p class="baixo">Acabando</p>` : `<p>${esc(p.categoria)}</p>`;
+    return `<li class="dn-item${p.id in novo ? " mudou" : ""}" data-id="${esc(p.id)}">
+      <img src="${esc(V.fotosLocais[p.id + "frente"] || p.frente)}" alt="" loading="lazy">
+      <div><h3>${esc(p.nome)}</h3>${sit}</div>
+      <div class="dn-qtd"><button type="button" data-m="-1" aria-label="Tirar 1: ${esc(p.nome)}">−</button><input type="number" inputmode="numeric" min="0" step="1" value="${q ?? ""}" placeholder="—" aria-label="Estoque de ${esc(p.nome)}"><button type="button" data-m="1" aria-label="Pôr 1: ${esc(p.nome)}">+</button></div>
+    </li>`;
+  };
+  const desenha = () => {
+    const t = $("dn-q").value.trim().toLowerCase();
+    const ps = V.pecas.filter(p => !t || (p.nome + " " + p.categoria).toLowerCase().includes(t))
+      .sort((a, b) => { const qa = atual(a), qb = atual(b); return (qa ?? 999) - (qb ?? 999); });
+    $("dn-lista").innerHTML = ps.length ? ps.map(linha).join("") : `<li class="dn-item" style="display:block">Nenhuma peça encontrada.</li>`;
+    resumo();
+  };
+  const muda = (id, q) => {
+    const p = V.pecas.find(x => x.id === id);
+    if (q === qtdDe(p)) delete novo[id]; else novo[id] = q;
+    const li = $("dn-lista").querySelector(`[data-id="${CSS.escape(id)}"]`);
+    const tmp = document.createElement("ul"); tmp.innerHTML = linha(p); li.replaceWith(tmp.firstElementChild); resumo();
+  };
+  $("dn-lista").addEventListener("click", e => {
+    const b = e.target.closest("[data-m]"); if (!b) return;
+    const id = b.closest(".dn-item").dataset.id, p = V.pecas.find(x => x.id === id);
+    muda(id, Math.max(0, (atual(p) || 0) + Number(b.dataset.m)));
+    $("dn-lista").querySelector(`[data-id="${CSS.escape(id)}"] [data-m="${b.dataset.m}"]`)?.focus();
+  });
+  $("dn-lista").addEventListener("change", e => {
+    const i = e.target.closest("input"); if (!i) return;
+    const id = i.closest(".dn-item").dataset.id, v = i.value.trim();
+    const q = v === "" ? null : Math.max(0, Math.floor(Number(v)));
+    muda(id, Number.isFinite(q) || q === null ? q : null);
+  });
+  $("dn-q").oninput = desenha;
+  $("dn-salva-est").onclick = async () => {
+    const b = $("dn-salva-est"); b.disabled = true; b.textContent = "Salvando…";
+    try {
+      const n = Object.keys(novo).length;
+      await grava(l => l.map(x => x.id in novo ? { ...x, estoque: novo[x.id] } : x), [], `Estoque: ${n} ${n === 1 ? "peça" : "peças"}`);
+      Object.keys(novo).forEach(k => delete novo[k]); desenha();
+      toast("Estoque salvo! Os clientes veem em ~1 minuto.");
+    } catch (err) { toast(erroTexto(err)); }
+    finally { b.textContent = "Salvar estoque"; resumo(); }
+  };
+  const fechaX = f.querySelector(".dn-x"); fechaX.addEventListener("click", e => { if (Object.keys(novo).length && !confirm("Você mudou o estoque e não salvou. Sair mesmo assim?")) { e.stopPropagation(); } }, true);
+  desenha();
+  if (foco) setTimeout(() => $("dn-lista").querySelector(`[data-id="${CSS.escape(foco)}"] input`)?.focus(), 80);
+}
+
 window.DONO = {
-  abrir() { if (V.dono) return formulario(null); if (chave) return entra(); telaSenha(); }
+  abrir(alvo) {
+    if (V.dono || chave) { if (!V.dono) entra(alvo); else if (alvo === "estoque") telaEstoque(); else formulario(null); return; }
+    telaSenha(alvo);
+  }
 };
 })();
