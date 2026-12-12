@@ -28,7 +28,8 @@
   "costas": "img/look05-costas.jpg",
   "status": "disponivel",
   "destaque": false,
-  "criado": "2026-12-12"
+  "criado": "2026-12-12",
+  "estoque": 8
  },
  {
   "id": "look03",
@@ -43,7 +44,8 @@
   "costas": "img/look03-costas.jpg",
   "status": "disponivel",
   "destaque": false,
-  "criado": "2026-12-12"
+  "criado": "2026-12-12",
+  "estoque": 8
  },
  {
   "id": "look01",
@@ -58,7 +60,8 @@
   "costas": "img/look01-costas.jpg",
   "status": "disponivel",
   "destaque": false,
-  "criado": "2026-12-12"
+  "criado": "2026-12-12",
+  "estoque": 6
  },
  {
   "id": "look09",
@@ -73,7 +76,8 @@
   "costas": "img/look09-costas.jpg",
   "status": "disponivel",
   "destaque": false,
-  "criado": "2026-12-12"
+  "criado": "2026-12-12",
+  "estoque": 5
  },
  {
   "id": "look06",
