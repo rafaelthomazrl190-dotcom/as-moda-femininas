@@ -106,7 +106,9 @@ async function grava(muda, arquivos, mensagem) {
   }
   throw new Error("conflito");
 }
-const erroTexto = e => e.message === "chave" ? "O acesso do dono expirou. Fale com quem fez o site." : "Não consegui salvar. Verifique a internet e tente de novo.";
+const erroTexto = e => e.message === "chave" ? "O acesso do dono expirou. Fale com quem fez o site."
+  : (e.status === 403 || e.status === 404) ? "O acesso do dono está sem permissão para gravar. Fale com quem fez o site."
+  : "Não consegui salvar. Verifique a internet e tente de novo.";
 
 /* ---------- fotos ---------- */
 async function reduzFoto(arquivo) {
