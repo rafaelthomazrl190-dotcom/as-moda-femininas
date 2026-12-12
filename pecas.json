@@ -1,20 +1,5 @@
 [
  {
-  "id": "pmxkpaawxxt11",
-  "nome": "VESTIDO LONGO",
-  "categoria": "Vestidos",
-  "cor": "VERMELHO",
-  "cor_hex": "#c4162a",
-  "preco": 100,
-  "preco_antigo": 120,
-  "tamanhos": "P",
-  "status": "disponivel",
-  "destaque": false,
-  "frente": "img/pecas/pmxkpaawxxt11-frente-mxkpaazy.jpg",
-  "costas": "img/pecas/pmxkpaawxxt11-costas-mxkpab1u.jpg",
-  "criado": "2026-12-12"
- },
- {
   "id": "look08",
   "nome": "Vestido vermelho de babados",
   "categoria": "Vestidos",
