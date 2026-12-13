@@ -69,15 +69,15 @@
   "categoria": "Vestidos",
   "cor": "Vermelho",
   "cor_hex": "#c4162a",
-  "preco": 160,
-  "preco_antigo": 600,
+  "preco": 135,
+  "preco_antigo": null,
   "tamanhos": "M",
   "frente": "img/look09-frente.jpg",
   "costas": "img/look09-costas.jpg",
   "status": "disponivel",
   "destaque": false,
   "criado": "2026-12-12",
-  "estoque": 5
+  "estoque": 3
  },
  {
   "id": "look06",
