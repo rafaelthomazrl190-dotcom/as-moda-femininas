@@ -360,6 +360,10 @@ footer.site a{color:var(--on-cafe);text-underline-offset:4px}
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5V8Z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg>
           <span>Estoque</span>
         </button>
+        <button role="menuitem" type="button" id="menu-pedidos" class="menu-dono">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5h10v16H5V5h4"/><path d="M9 3h6v4H9zM9 12h6M9 16h4"/></svg>
+          <span>Pedidos</span>
+        </button>
       </div>
     </div>
   </div>
@@ -528,6 +532,7 @@ footer.site a{color:var(--on-cafe);text-underline-offset:4px}
 const CONFIG = {
   whatsapp: "5592992541046",            // da bio do Instagram
   pagina: "Site",
+  pedidos: "",    // endereço do servidor de pedidos (Cloudflare). Vazio = a sacola só manda o pedido pelo WhatsApp, sem baixa no estoque
   mapa: "Rua Borba, Santo Antônio, Itacoatiara - AM",
   horario: "",    // ex.: "Seg a sáb, 8h às 18h" [INSERIR]
   pagamento: ""   // ex.: "Pix, cartão e dinheiro." [INSERIR]
@@ -626,7 +631,14 @@ fetch("pecas.json?t=" + Date.now(), { cache: "no-store" })
   .then(r => { if (!r.ok) throw 0; return r.json(); })
   .then(l => { if (!Array.isArray(l)) throw 0; V.pecas = l; })
   .catch(() => { V.pecas = RESERVA; })
-  .finally(() => { grade.removeAttribute("aria-busy"); V.desenha(); });
+  .finally(() => { grade.removeAttribute("aria-busy"); V.desenha(); V.estoqueAoVivo(); });
+/* estoque na hora: o servidor de pedidos lê direto do GitHub, sem esperar o site atualizar (~1 min) */
+V.aplicaEstoque = mapa => { if (!mapa) return; V.pecas = V.pecas.map(p => mapa[p.id] ? { ...p, estoque: mapa[p.id].estoque, status: mapa[p.id].status } : p); };
+V.estoqueAoVivo = () => {
+  if (!CONFIG.pedidos || V.pecas === RESERVA) return;
+  fetch(CONFIG.pedidos + "/estoque", { cache: "no-store" }).then(r => r.ok ? r.json() : null)
+    .then(m => { if (m && !V.dono) { V.aplicaEstoque(m); V.desenha(); } }).catch(() => {});
+};
 
 /* ---------- sacola ----------
    Fica guardada no próprio celular da cliente (localStorage). O pedido vai pelo WhatsApp da loja. */
@@ -740,14 +752,45 @@ const S = window.SACOLA = (() => {
       const mesmo = f.querySelector(`.sc-item[data-n="${li.dataset.n}"] [data-q="${q?.dataset.q}"]`); (mesmo || f.querySelector(".sc-x")).focus();
     });
     f.querySelector("#sc-limpa").onclick = () => { if (!confirm("Tirar todas as peças da sacola?")) return; itens = []; salva(); atualiza(); desenhaSacola(f); f.querySelector(".sc-x").focus(); };
-    f.querySelector("#sc-enviar").addEventListener("click", e => {
+    const mensagem = (codigo) => {
       const nome = f.querySelector("#sc-nome").value.trim(), receber = f.querySelector("#sc-receber").value;
-      try { localStorage.setItem("asmoda_dados", JSON.stringify({ nome, receber })); } catch (x) {}
       const linhas = itens.map((i, n) => { const p = peca(i.id); return `${n + 1}. ${p.nome}${i.tam ? " · Tam. " + i.tam : ""}${p.cor ? " · " + p.cor : ""} · ${i.qtd} un.${p.preco != null ? " · " + brl(p.preco * i.qtd) : " · preço a consultar"}`; });
       const comPreco = itens.filter(i => peca(i.id)?.preco != null), semPreco = itens.length - comPreco.length;
       const soma = brl(comPreco.reduce((s, i) => s + peca(i.id).preco * i.qtd, 0));
-      const msg = `Olá! Vim pelo site e quero fazer este pedido:\n\n${linhas.join("\n")}\n\nTotal: ${soma}${semPreco ? " + peças com preço a consultar" : ""}\nComo quero receber: ${receber}${nome ? "\nMeu nome: " + nome : ""}\n\nPode confirmar se tem tudo?`;
-      e.currentTarget.href = wa(msg);
+      return `Olá! Vim pelo site e quero fazer este pedido${codigo ? ` (pedido ${codigo}, peças já reservadas)` : ""}:\n\n${linhas.join("\n")}\n\nTotal: ${soma}${semPreco ? " + peças com preço a consultar" : ""}\nComo quero receber: ${receber}${nome ? "\nMeu nome: " + nome : ""}\n\nPode confirmar?`;
+    };
+    const abreWhats = url => { const w = window.open(url, "_blank", "noopener"); if (!w) location.href = url; };
+    let enviando = false;
+    f.querySelector("#sc-enviar").addEventListener("click", async e => {
+      const nome = f.querySelector("#sc-nome").value.trim(), receber = f.querySelector("#sc-receber").value;
+      try { localStorage.setItem("asmoda_dados", JSON.stringify({ nome, receber })); } catch (x) {}
+      const a = e.currentTarget;
+      if (!CONFIG.pedidos) { a.href = wa(mensagem("")); return; }   // sem servidor: só WhatsApp
+      e.preventDefault(); if (enviando) return; enviando = true;
+      const rotulo = a.lastChild.textContent; a.lastChild.textContent = "Reservando suas peças…"; a.setAttribute("aria-busy", "true");
+      const nota = f.querySelector("#sc-nota");
+      try {
+        const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 15000);
+        const r = await fetch(CONFIG.pedidos + "/pedido", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ itens: itens.map(i => ({ id: i.id, tam: i.tam, qtd: i.qtd })), receber }), signal: ctl.signal });
+        clearTimeout(t);
+        const d = await r.json().catch(() => ({}));
+        if (r.ok && d.ok) {
+          const msg = mensagem(d.codigo);
+          V.aplicaEstoque(d.estoque); itens = []; salva(); atualiza(); fecha(); V.desenha();
+          aviso(`Pedido ${d.codigo} reservado! Abrindo o WhatsApp da loja…`);
+          abreWhats(wa(msg)); return;
+        }
+        if (r.status === 409 && d.erro === "estoque") {
+          V.aplicaEstoque(d.estoque); V.desenha(); limpa(); desenhaSacola(f);
+          const txt = (d.falta || []).map(x => x.tem > 0 ? `${x.nome}: só ${x.tem === 1 ? "resta 1" : "restam " + x.tem}` : `${x.nome || "Uma peça"}: acabou`).join(" · ");
+          nota.innerHTML = `<b style="color:var(--vermelho)">Alguém comprou antes. ${esc(txt)}. Ajustamos a sua sacola: confira e toque em Finalizar de novo.</b>`;
+          return;
+        }
+        throw new Error(d.erro || "falha");
+      } catch (x) {
+        // servidor fora do ar ou muitos pedidos: o pedido segue pelo WhatsApp do mesmo jeito (sem reserva)
+        abreWhats(wa(mensagem("")));
+      } finally { enviando = false; a.lastChild.textContent = rotulo; a.removeAttribute("aria-busy"); }
     });
     setTimeout(() => f.querySelector(".sc-x").focus(), 50);
   };
@@ -773,11 +816,12 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !pMenu.hid
 pMenu.addEventListener("click", e => { if (e.target.closest("a")) fechaMenu(); });
 const abreDono = alvo => async () => {
   fechaMenu();
-  if (!window.DONO) { const s = document.createElement("script"); s.src = "dono.js?v=5"; document.body.appendChild(s); await new Promise((ok, erro) => { s.onload = ok; s.onerror = erro; }).catch(() => alert("Não consegui abrir agora. Verifique a internet.")); }
+  if (!window.DONO) { const s = document.createElement("script"); s.src = "dono.js?v=7"; document.body.appendChild(s); await new Promise((ok, erro) => { s.onload = ok; s.onerror = erro; }).catch(() => alert("Não consegui abrir agora. Verifique a internet.")); }
   window.DONO && window.DONO.abrir(alvo);
 };
 document.getElementById("menu-dono").addEventListener("click", abreDono("pecas"));
 document.getElementById("menu-estoque").addEventListener("click", abreDono("estoque"));
+document.getElementById("menu-pedidos").addEventListener("click", abreDono("pedidos"));
 document.getElementById("menu-sacola").addEventListener("click", () => { fechaMenu(); S.abrir(); });
 
 /* espelho: lâmpadas de camarim + troca de fotos */

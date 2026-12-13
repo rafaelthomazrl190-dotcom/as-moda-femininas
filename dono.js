@@ -48,7 +48,18 @@ document.head.insertAdjacentHTML("beforeend", `<style>
 .dn-barra b{font-size:14.5px}
 .dn-barra span{font-size:13px;opacity:.85}
 @media (max-width:620px){.dn-barra span{display:none}.dn-barra .wrap{flex-wrap:nowrap}.dn-barra b{white-space:nowrap}}
-@media (max-width:360px){.dn-barra button{padding:0 10px;font-size:12.5px}.dn-barra .wrap>div:last-child{gap:5px!important}}
+@media (max-width:480px){.dn-barra .wrap{flex-wrap:wrap;padding:8px 0}.dn-barra .wrap>div:last-child{width:100%;display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px!important}.dn-barra button{padding:0 4px;font-size:12.5px;min-height:38px;white-space:nowrap}}
+.dn-abas{display:flex;gap:6px;flex-wrap:wrap}
+.dn-abas button{min-height:40px;padding:0 12px;border-radius:999px;border:1px solid var(--linha);background:#fff;font:600 13.5px var(--sans);color:var(--tinta);cursor:pointer}
+.dn-abas button[aria-pressed=true]{background:var(--tinta);color:#fff;border-color:var(--tinta)}
+.dn-pedido{background:var(--branco);border:1px solid var(--linha);border-radius:14px;padding:12px 14px;font-size:14px}
+.dn-ptopo{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px}
+.dn-ptopo b{font-size:16px}.dn-ptopo span{font-size:12.5px;color:var(--tinta-2)}
+.dn-pedido ul{margin:0 0 6px;padding-left:18px}.dn-pedido p{margin:0}
+.dn-pacoes{display:grid;grid-template-columns:1fr 1.6fr;gap:6px;margin-top:10px}
+.dn-pacoes button{min-height:42px;border-radius:12px;border:1px solid var(--linha);background:#fff;font:600 13px var(--sans);cursor:pointer;padding:0 6px}
+.dn-pacoes .ok{background:#1F7A4D;color:#fff;border-color:#1F7A4D}.dn-pacoes .perigo{color:var(--vermelho);border-color:#f0c9ce}
+.dn-pest{margin-top:8px!important;font-weight:700;color:var(--tinta-2)}
 .dn-barra button{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,.5);background:none;color:#fff;font:700 13.5px var(--sans);cursor:pointer}
 .dn-barra button.cheio{background:#fff;color:var(--vermelho);border-color:#fff}
 .dn-toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:120;background:var(--tinta);color:#fff;padding:12px 18px;border-radius:999px;font:14.5px var(--sans);max-width:calc(100% - 32px);text-align:center;box-shadow:0 10px 30px -10px rgba(0,0,0,.5)}
@@ -105,24 +116,35 @@ async function gh(caminho, opc = {}) {
   return r.status === 204 ? null : r.json();
 }
 const utf8b64 = t => { const b = new TextEncoder().encode(t); let s = ""; for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode(...b.subarray(i, i + 0x8000)); return btoa(s); };
-async function lePecas() {
-  const d = await gh(`/repos/${REPO}/contents/pecas.json?ref=${RAMO}&t=${Date.now()}`);
-  return JSON.parse(new TextDecoder().decode(b64(d.content.replace(/\n/g, ""))));
+async function leArquivo(arquivo, ref = RAMO) {
+  try {
+    const d = await gh(`/repos/${REPO}/contents/${arquivo}?ref=${ref}&t=${Date.now()}`);
+    return JSON.parse(new TextDecoder().decode(b64(d.content.replace(/\n/g, ""))));
+  } catch (e) { if (e.status === 404 && arquivo !== "pecas.json") return null; throw e; }
 }
-/* muda: (lista) => lista nova ; arquivos: [{caminho, b64}] */
-async function grava(muda, arquivos, mensagem) {
+const lePecas = ref => leArquivo("pecas.json", ref);
+/* muda: (lista) => lista nova ; arquivos: [{caminho, b64}] ; mudaPedidos: (pedidos, lista) => pedidos novos (opcional) */
+async function grava(muda, arquivos, mensagem, mudaPedidos) {
   for (let tentativa = 0; tentativa < 3; tentativa++) {
     const ref = await gh(`/repos/${REPO}/git/ref/heads/${RAMO}`);
     const pai = ref.object.sha;
     const commit = await gh(`/repos/${REPO}/git/commits/${pai}`);
-    const lista = muda(await lePecas());
+    const antes = await lePecas(pai);
+    const pedidosAntes = mudaPedidos ? (await leArquivo("pedidos.json", pai)) || [] : null;
+    const lista = muda(antes, pedidosAntes);
     const itens = [];
     for (const a of arquivos) { const blob = await gh(`/repos/${REPO}/git/blobs`, { method: "POST", body: JSON.stringify({ content: a.b64, encoding: "base64" }) }); itens.push({ path: a.caminho, mode: "100644", type: "blob", sha: blob.sha }); }
     const blobJson = await gh(`/repos/${REPO}/git/blobs`, { method: "POST", body: JSON.stringify({ content: utf8b64(JSON.stringify(lista, null, 1) + "\n"), encoding: "base64" }) });
     itens.push({ path: "pecas.json", mode: "100644", type: "blob", sha: blobJson.sha });
+    let pedidosDepois = null;
+    if (mudaPedidos) {
+      pedidosDepois = mudaPedidos(pedidosAntes, antes);
+      const bp = await gh(`/repos/${REPO}/git/blobs`, { method: "POST", body: JSON.stringify({ content: utf8b64(JSON.stringify(pedidosDepois, null, 1) + "\n"), encoding: "base64" }) });
+      itens.push({ path: "pedidos.json", mode: "100644", type: "blob", sha: bp.sha });
+    }
     const arvore = await gh(`/repos/${REPO}/git/trees`, { method: "POST", body: JSON.stringify({ base_tree: commit.tree.sha, tree: itens }) });
     const novo = await gh(`/repos/${REPO}/git/commits`, { method: "POST", body: JSON.stringify({ message: mensagem, tree: arvore.sha, parents: [pai] }) });
-    try { await gh(`/repos/${REPO}/git/refs/heads/${RAMO}`, { method: "PATCH", body: JSON.stringify({ sha: novo.sha }) }); V.pecas = lista; V.desenha(); return; }
+    try { await gh(`/repos/${REPO}/git/refs/heads/${RAMO}`, { method: "PATCH", body: JSON.stringify({ sha: novo.sha }) }); V.pecas = lista; V.desenha(); return pedidosDepois; }
     catch (e) { if (e.status !== 422 && e.status !== 409) throw e; }
   }
   throw new Error("conflito");
@@ -169,12 +191,14 @@ function telaSenha(depois) {
 }
 function entra(depois) {
   V.dono = true; V.desenha();
-  if (!$("dn-barra")) document.body.insertAdjacentHTML("afterbegin", `<div class="dn-barra" id="dn-barra"><div class="wrap"><div><b>Modo dono</b> <span>· as mudanças aparecem para os clientes em ~1 minuto</span></div><div style="display:flex;gap:8px"><button type="button" class="cheio" id="dn-nova">+ Peça</button><button type="button" id="dn-est">Estoque</button><button type="button" id="dn-sair">Sair</button></div></div></div>`);
+  if (!$("dn-barra")) document.body.insertAdjacentHTML("afterbegin", `<div class="dn-barra" id="dn-barra"><div class="wrap"><div><b>Modo dono</b> <span>· as mudanças aparecem para os clientes em ~1 minuto</span></div><div style="display:flex;gap:8px"><button type="button" class="cheio" id="dn-nova">+ Peça</button><button type="button" id="dn-est">Estoque</button><button type="button" id="dn-ped">Pedidos</button><button type="button" id="dn-sair">Sair</button></div></div></div>`);
   $("dn-nova").onclick = () => formulario(null);
   $("dn-est").onclick = () => telaEstoque();
+  $("dn-ped").onclick = () => telaPedidos();
   $("dn-sair").onclick = () => { sai(); toast("Você saiu do modo dono."); };
   const item = $("menu-dono"); item.querySelector("span").textContent = "Adicionar peça (modo dono)";
   if (depois === "estoque") return telaEstoque();
+  if (depois === "pedidos") return telaPedidos();
   document.getElementById("looks").scrollIntoView({ behavior: "smooth" });
   toast("Pronto! Você está no modo dono. As mudanças aparecem para os clientes em ~1 minuto.");
 }
@@ -362,9 +386,55 @@ function telaEstoque(foco) {
   if (foco) setTimeout(() => $("dn-lista").querySelector(`[data-id="${CSS.escape(foco)}"] input`)?.focus(), 80);
 }
 
+/* ---------- pedidos que chegaram pela sacola ---------- */
+function telaPedidos() {
+  const ESTADO = { aguardando: "Aguardando", confirmado: "Venda feita", cancelado: "Cancelado" };
+  const brl = v => Number(v).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+  let pedidos = null, filtro = "aguardando";
+  const { f } = fundo(`<div class="dn-gaveta" role="dialog" aria-modal="true" aria-labelledby="dn-pt">
+    <header><h2 id="dn-pt">Pedidos</h2><button class="dn-x" type="button" data-fechar aria-label="Fechar">×</button></header>
+    <div class="dn-busca"><div class="dn-abas" role="group" aria-label="Mostrar">
+      <button type="button" data-f="aguardando" aria-pressed="true">Aguardando</button><button type="button" data-f="confirmado" aria-pressed="false">Venda feita</button><button type="button" data-f="cancelado" aria-pressed="false">Cancelados</button>
+    </div><small style="display:block;color:var(--tinta-2);font-size:12.5px;margin-top:8px">As peças do pedido já saíram do estoque. Se a cliente desistir, toque em <b>Cancelar</b> e elas voltam para o estoque.</small></div>
+    <ul class="dn-lista" id="dn-pl"><li class="dn-item" style="display:block">Carregando…</li></ul>
+  </div>`, true);
+  const desenha = () => {
+    const vis = (pedidos || []).filter(p => p.status === filtro);
+    f.querySelectorAll(".dn-abas [data-f]").forEach(b => { b.setAttribute("aria-pressed", b.dataset.f === filtro); const n = (pedidos || []).filter(p => p.status === b.dataset.f).length; b.textContent = { aguardando: "Aguardando", confirmado: "Venda feita", cancelado: "Cancelados" }[b.dataset.f] + (n ? ` (${n})` : ""); });
+    $("dn-pl").innerHTML = vis.length ? vis.map(p => `<li class="dn-pedido" data-c="${esc(p.codigo)}">
+      <div class="dn-ptopo"><b>${esc(p.codigo)}</b><span>${new Date(p.data).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}</span></div>
+      <ul>${p.itens.map(i => `<li>${i.qtd}× ${esc(i.nome)}${i.tam ? " · Tam. " + esc(i.tam) : ""}${i.preco != null ? " · " + brl(i.preco * i.qtd) : " · a consultar"}</li>`).join("")}</ul>
+      <p><b>Total: ${brl(p.total || 0)}</b>${p.sem_preco ? " + peças a consultar" : ""} · ${esc(p.receber || "")}</p>
+      ${p.status === "aguardando" ? `<div class="dn-pacoes"><button type="button" class="ok" data-a="confirmado">Venda feita</button><button type="button" class="perigo" data-a="cancelado">Cancelar e devolver ao estoque</button></div>` : `<p class="dn-pest">${ESTADO[p.status] || p.status}</p>`}
+    </li>`).join("") : `<li class="dn-item" style="display:block">${filtro === "aguardando" ? "Nenhum pedido esperando. Quando uma cliente finalizar a sacola, o pedido aparece aqui." : "Nada por aqui."}</li>`;
+  };
+  f.querySelector(".dn-abas").addEventListener("click", e => { const b = e.target.closest("[data-f]"); if (!b) return; filtro = b.dataset.f; desenha(); });
+  $("dn-pl").addEventListener("click", async e => {
+    const b = e.target.closest("[data-a]"); if (!b) return;
+    const codigo = b.closest("[data-c]").dataset.c, acao = b.dataset.a;
+    if (acao === "cancelado" && !confirm(`Cancelar o pedido ${codigo}? As peças voltam para o estoque.`)) return;
+    trava("Salvando…");
+    try {
+      let alvo = null;
+      const novos = await grava((lista, peds) => {
+        alvo = (peds || []).find(p => p.codigo === codigo);
+        if (!alvo || alvo.status !== "aguardando" || acao !== "cancelado") return lista;
+        const volta = {}; alvo.itens.forEach(i => volta[i.id] = (volta[i.id] || 0) + i.qtd);
+        return lista.map(p => volta[p.id] && p.estoque != null && p.estoque !== "" ? { ...p, estoque: Number(p.estoque) + volta[p.id] } : p);
+      }, [], `${acao === "cancelado" ? "Cancela" : "Confirma"} pedido ${codigo}`,
+      peds => peds.map(p => p.codigo === codigo && p.status === "aguardando" ? { ...p, status: acao, atualizado: new Date().toISOString() } : p));
+      pedidos = novos; desenha();
+      toast(acao === "cancelado" ? `Pedido ${codigo} cancelado. As peças voltaram para o estoque.` : `Pedido ${codigo} marcado como venda feita.`);
+    } catch (err) { toast(erroTexto(err)); }
+    finally { trava(); }
+  });
+  leArquivo("pedidos.json").then(l => { pedidos = l || []; desenha(); }).catch(err => { $("dn-pl").innerHTML = `<li class="dn-item" style="display:block">${esc(erroTexto(err))}</li>`; });
+}
+
 window.DONO = {
   abrir(alvo) {
-    if (V.dono || chave) { if (!V.dono) entra(alvo); else if (alvo === "estoque") telaEstoque(); else formulario(null); return; }
+    const vai = () => alvo === "estoque" ? telaEstoque() : alvo === "pedidos" ? telaPedidos() : formulario(null);
+    if (V.dono || chave) { if (!V.dono) entra(alvo); else vai(); return; }
     telaSenha(alvo);
   }
 };
