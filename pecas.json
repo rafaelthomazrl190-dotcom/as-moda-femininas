@@ -22,14 +22,14 @@
   "cor": "Amarelo",
   "cor_hex": "#f1d27a",
   "preco": 190,
-  "preco_antigo": 200,
+  "preco_antigo": null,
   "tamanhos": "P.G",
   "frente": "img/look05-frente.jpg",
   "costas": "img/look05-costas.jpg",
   "status": "disponivel",
   "destaque": false,
   "criado": "2026-12-12",
-  "estoque": 8
+  "estoque": 1
  },
  {
   "id": "look03",
