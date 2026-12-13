@@ -84,15 +84,16 @@
   "nome": "Conjunto cropped e short amarelo",
   "categoria": "Conjuntos",
   "cor": "Amarelo",
-  "cor_hex": "#F1D27A",
-  "preco": null,
+  "cor_hex": "#f1d27a",
+  "preco": 135,
   "preco_antigo": null,
   "tamanhos": "",
   "frente": "img/look06-frente.jpg",
   "costas": "img/look06-costas.jpg",
   "status": "disponivel",
   "destaque": false,
-  "criado": "2026-12-12"
+  "criado": "2026-12-12",
+  "estoque": 3
  },
  {
   "id": "look04",
