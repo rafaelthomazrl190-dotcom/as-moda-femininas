@@ -202,6 +202,54 @@ div.foto{cursor:default}
 .estoque-dono.baixo{background:#FFF6DC;border-color:#EBD08A}
 .estoque-dono.zero{background:#FCE8EA;border-color:#f0c9ce;color:#8A0F1C}
 .ultimas{margin:-2px 0 10px;font-size:13px;font-weight:700;color:var(--vermelho)}
+/* sacola */
+.ic-sacola{width:18px;height:18px;flex:none}
+.look .btn.posto{background:#1F7A4D;border-color:#1F7A4D}
+.so-esta{display:block;text-align:center;font-size:12.5px;color:var(--tinta-2);text-decoration:underline;text-underline-offset:3px;padding:6px 0 0;min-height:24px}
+.sacola-flut{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:40;display:flex;align-items:center;gap:10px;min-height:56px;padding:0 20px 0 16px;border-radius:999px;border:0;background:var(--tinta);color:#fff;font:700 15px var(--sans);cursor:pointer;box-shadow:0 18px 40px -14px rgba(0,0,0,.6);transition:transform .3s var(--ease)}
+.sacola-flut[hidden]{display:none}
+.sacola-flut svg{width:22px;height:22px}
+.sacola-flut .n{min-width:24px;height:24px;padding:0 6px;border-radius:999px;background:var(--vermelho);display:grid;place-items:center;font-size:13px}
+.sacola-flut.pula{animation:pula .45s var(--ease)}
+@keyframes pula{40%{transform:scale(1.12)}}
+.sc-fundo{position:fixed;inset:0;z-index:90;background:rgba(20,10,8,.55);display:flex;justify-content:flex-end;color:var(--tinta);font-family:var(--sans)}
+.sc-fundo.centro{align-items:flex-end;justify-content:center}
+.sc-gaveta{width:min(100%,460px);height:100%;background:var(--creme);display:flex;flex-direction:column;animation:scLado .3s var(--ease)}
+@keyframes scLado{from{transform:translateX(30px);opacity:0}}
+.sc-gaveta header{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid var(--linha)}
+.sc-gaveta h2{font:400 32px/1 var(--serif);margin:0}
+.sc-x{width:44px;height:44px;border-radius:50%;border:1px solid var(--linha);background:var(--branco);font-size:22px;cursor:pointer;color:var(--tinta);line-height:1}
+.sc-itens{flex:1;overflow-y:auto;list-style:none;margin:0;padding:14px 20px;display:grid;gap:10px;align-content:start}
+.sc-item{display:grid;grid-template-columns:64px 1fr;gap:12px;background:var(--branco);border:1px solid var(--linha);border-radius:14px;padding:10px}
+.sc-item img{width:64px;height:84px;object-fit:cover;border-radius:10px}
+.sc-item h3{font:600 15px/1.25 var(--sans);margin:0}
+.sc-item p{margin:3px 0 0;font-size:13px;color:var(--tinta-2)}
+.sc-item .linha{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;flex-wrap:wrap}
+.sc-qtd{display:flex;align-items:center;gap:2px;border:1px solid var(--linha);border-radius:999px;background:#fff}
+.sc-qtd button{width:38px;height:38px;border:0;background:none;font:700 18px var(--sans);color:var(--tinta);cursor:pointer;border-radius:50%}
+.sc-qtd button:disabled{opacity:.3;cursor:default}
+.sc-qtd span{min-width:22px;text-align:center;font-weight:700}
+.sc-tira{border:0;background:none;color:var(--vermelho);font:600 13px var(--sans);cursor:pointer;padding:8px 4px;text-decoration:underline;text-underline-offset:3px}
+.sc-vazia{text-align:center;padding:40px 10px;color:var(--tinta-2)}
+.sc-fim{border-top:1px solid var(--linha);padding:14px 20px calc(16px + env(safe-area-inset-bottom));background:var(--branco);display:grid;gap:10px}
+.sc-total{display:flex;justify-content:space-between;align-items:baseline;font-weight:700;font-size:17px}
+.sc-total b{font:400 30px/1 var(--serif)}
+.sc-nota{font-size:12.5px;color:var(--tinta-2);margin:-4px 0 0}
+.sc-campos{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sc-campos label{font-size:12.5px;font-weight:600;display:grid;gap:4px}
+.sc-campos input,.sc-campos select{min-height:46px;padding:8px 12px;border-radius:12px;border:1px solid var(--linha);background:#fff;font:16px var(--sans);color:var(--tinta);width:100%}
+.sc-fim .btn{width:100%}
+.sc-esvazia{border:0;background:none;color:var(--tinta-2);font:600 13px var(--sans);cursor:pointer;text-decoration:underline;justify-self:center;padding:4px}
+.sc-tam{width:min(100%,440px);background:var(--branco);border-radius:24px 24px 0 0;padding:22px 20px calc(22px + env(safe-area-inset-bottom));animation:scSobe .25s var(--ease)}
+@keyframes scSobe{from{transform:translateY(30px);opacity:0}}
+.sc-tam h2{font:400 28px/1.1 var(--serif);margin:0 0 4px}
+.sc-tam p{margin:0 0 16px;color:var(--tinta-2);font-size:14.5px}
+.sc-opcoes{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.sc-opcoes button{min-width:56px;min-height:48px;padding:0 16px;border-radius:12px;border:1px solid var(--linha);background:#fff;font:700 16px var(--sans);color:var(--tinta);cursor:pointer}
+.sc-opcoes button[aria-pressed=true]{background:var(--tinta);color:#fff;border-color:var(--tinta)}
+.sc-tam .btn{width:100%}
+@media (max-width:420px){.sacola-flut{right:12px;bottom:calc(12px + env(safe-area-inset-bottom))}.sc-fim{gap:8px;padding-top:12px}.sc-total b{font-size:26px}.sc-campos input,.sc-campos select{min-height:44px;font-size:15px;padding:8px 10px}}
+@media (max-width:340px){.sc-campos{grid-template-columns:1fr}}
 .look .btn{margin-top:auto;min-height:46px;padding:0 10px;font-size:14px;width:100%;white-space:nowrap}
 @media (max-width:420px){.look .corpo{padding:14px 12px 14px}.look .btn{font-size:13px;gap:6px}}
 @media (max-width:359px){.look .btn .lk{display:none}}
@@ -300,6 +348,7 @@ footer.site a{color:var(--on-cafe);text-underline-offset:4px}
         <p class="menu-titulo">Cliente</p>
         <a role="menuitem" data-wa="geral" href="#" target="_blank" rel="noopener">Falar no WhatsApp</a>
         <a role="menuitem" href="#looks" data-fecha>Ver as peças</a>
+        <button role="menuitem" type="button" id="menu-sacola">Minha sacola</button>
         <a role="menuitem" href="#loja" data-fecha>Onde fica a loja</a>
         <a role="menuitem" href="https://www.instagram.com/a_s_moda_feminina/" target="_blank" rel="noopener">Instagram</a>
         <hr>
@@ -549,7 +598,8 @@ function cartao(p, i) {
       ${detalhes ? `<div class="cor">${detalhes}</div>` : ""}
       ${preco || `<div class="preco consulta">Consulte no WhatsApp</div>`}
       ${ultimas}
-      ${V.dono ? acoesDono : `<a class="btn" href="${wa(pedido)}" target="_blank" rel="noopener">Eu quero</a>`}
+      ${V.dono ? acoesDono : `<button class="btn" type="button" data-sacola="${esc(p.id)}"><svg class="ic-sacola" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12H6L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span>Pôr na sacola</span></button>
+      <a class="so-esta" href="${wa(pedido)}" target="_blank" rel="noopener">ou pedir só esta no WhatsApp</a>`}
     </div>
   </article>`;
 }
@@ -578,6 +628,142 @@ fetch("pecas.json?t=" + Date.now(), { cache: "no-store" })
   .catch(() => { V.pecas = RESERVA; })
   .finally(() => { grade.removeAttribute("aria-busy"); V.desenha(); });
 
+/* ---------- sacola ----------
+   Fica guardada no próprio celular da cliente (localStorage). O pedido vai pelo WhatsApp da loja. */
+const S = window.SACOLA = (() => {
+  const CH = "asmoda_sacola";
+  let itens = []; try { itens = JSON.parse(localStorage.getItem(CH)) || []; } catch (e) { itens = []; }
+  const salva = () => { try { localStorage.setItem(CH, JSON.stringify(itens)); } catch (e) {} };
+  const peca = id => V.pecas.find(p => p.id === id);
+  const maximo = p => temEstoque(p) ? Number(p.estoque) : 20;
+  const tamanhosDe = p => String(p.tamanhos || "").split(/\s*(?:[,.;\/|]|\s+e\s+|\s+)\s*/i).map(t => t.trim()).filter(Boolean);
+  const naSacola = id => itens.filter(i => i.id === id).reduce((s, i) => s + i.qtd, 0);
+  const total = () => itens.reduce((s, i) => s + i.qtd, 0);
+  const flut = document.createElement("button");
+  flut.type = "button"; flut.className = "sacola-flut"; flut.hidden = true;
+  flut.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12H6L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span>Sacola</span><span class="n">0</span>`;
+  document.body.appendChild(flut);
+  const atualiza = () => {
+    const n = total();
+    flut.hidden = !n || V.dono; flut.querySelector(".n").textContent = n;
+    flut.setAttribute("aria-label", `Abrir a sacola: ${n} ${n === 1 ? "peça" : "peças"}`);
+  };
+  /* tira o que não está mais à venda e respeita o estoque */
+  const limpa = () => {
+    if (!V.pecas.length) return;
+    itens = itens.filter(i => { const p = peca(i.id); return p && V.aVenda(p); });
+    const usados = {};
+    itens.forEach(i => { const p = peca(i.id), m = maximo(p); const livre = m - (usados[i.id] || 0); i.qtd = Math.max(0, Math.min(i.qtd, livre)); usados[i.id] = (usados[i.id] || 0) + i.qtd; });
+    itens = itens.filter(i => i.qtd > 0); salva(); atualiza();
+  };
+  let aberto = null, voltaFoco = null;
+  const fecha = () => { if (!aberto) return; aberto.remove(); aberto = null; document.body.style.overflow = ""; voltaFoco && voltaFoco.focus && voltaFoco.focus(); };
+  const abre = (html, centro) => {
+    fecha(); voltaFoco = document.activeElement;
+    const f = document.createElement("div"); f.className = "sc-fundo" + (centro ? " centro" : ""); f.innerHTML = html;
+    f.addEventListener("click", e => { if (e.target === f || e.target.closest("[data-fecha-sc]")) fecha(); });
+    document.body.appendChild(f); document.body.style.overflow = "hidden"; aberto = f; return f;
+  };
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && aberto) fecha(); });
+  const pula = () => { flut.classList.remove("pula"); void flut.offsetWidth; flut.classList.add("pula"); };
+  const poe = (id, tam) => {
+    const p = peca(id); if (!p) return false;
+    if (naSacola(id) >= maximo(p)) { aviso(maximo(p) === 1 ? "Só tem 1 unidade desta peça, e ela já está na sacola." : `Só temos ${maximo(p)} unidades desta peça.`); return false; }
+    const ja = itens.find(i => i.id === id && i.tam === (tam || ""));
+    if (ja) ja.qtd++; else itens.push({ id, tam: tam || "", qtd: 1 });
+    salva(); atualiza(); pula(); return true;
+  };
+  let avisoT;
+  const aviso = t => { let el = document.getElementById("sc-aviso"); if (!el) { el = document.createElement("div"); el.id = "sc-aviso"; el.className = "dn-toast"; el.setAttribute("role", "status"); el.style.cssText = "position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:95;background:var(--tinta);color:#fff;padding:12px 18px;border-radius:999px;font:14.5px var(--sans);max-width:calc(100% - 32px);text-align:center;box-shadow:0 10px 30px -10px rgba(0,0,0,.5)"; document.body.appendChild(el); } el.textContent = t; el.hidden = false; clearTimeout(avisoT); avisoT = setTimeout(() => el.hidden = true, 3200); };
+  const confirmaBotao = id => {
+    const b = grade.querySelector(`[data-sacola="${CSS.escape(id)}"]`); if (!b) return;
+    b.classList.add("posto"); b.querySelector("span").textContent = "Na sacola ✓";
+    setTimeout(() => { if (!b.isConnected) return; b.classList.remove("posto"); b.querySelector("span").textContent = "Pôr na sacola"; }, 1800);
+  };
+  /* escolher o tamanho */
+  const escolheTamanho = p => {
+    const tams = tamanhosDe(p); let escolhido = "";
+    const f = abre(`<div class="sc-tam" role="dialog" aria-modal="true" aria-labelledby="sc-tt">
+      <h2 id="sc-tt">Qual tamanho?</h2><p>${esc(p.nome)}</p>
+      <div class="sc-opcoes" role="group" aria-label="Tamanhos">${tams.map(t => `<button type="button" aria-pressed="false" data-t="${esc(t)}">${esc(t)}</button>`).join("")}</div>
+      <button class="btn" type="button" id="sc-ok" disabled>Pôr na sacola</button>
+      <button class="sc-esvazia" type="button" data-fecha-sc style="display:block;margin:10px auto 0">Cancelar</button></div>`, true);
+    f.querySelector(".sc-opcoes").addEventListener("click", e => { const b = e.target.closest("[data-t]"); if (!b) return; escolhido = b.dataset.t; f.querySelectorAll("[data-t]").forEach(x => x.setAttribute("aria-pressed", x === b)); f.querySelector("#sc-ok").disabled = false; });
+    f.querySelector("#sc-ok").onclick = () => { if (poe(p.id, escolhido)) { fecha(); confirmaBotao(p.id); aviso(`${p.nome} (${escolhido}) foi para a sacola.`); } };
+    setTimeout(() => f.querySelector("[data-t]")?.focus(), 50);
+  };
+  /* a sacola aberta */
+  const linhaItem = (i, n) => {
+    const p = peca(i.id); if (!p) return "";
+    const sub = p.preco != null ? brl(p.preco * i.qtd) : "Preço a consultar";
+    const cheio = naSacola(i.id) >= maximo(p);
+    return `<li class="sc-item" data-n="${n}"><img src="${esc(fotoDe(p, "frente"))}" alt="">
+      <div><h3>${esc(p.nome)}</h3><p>${[i.tam ? "Tam. " + esc(i.tam) : "", p.cor ? esc(p.cor) : "", p.preco != null ? brl(p.preco) + " cada" : ""].filter(Boolean).join(" · ")}</p>
+      <div class="linha"><div class="sc-qtd"><button type="button" data-q="-1" aria-label="Tirar 1">−</button><span aria-live="polite">${i.qtd}</span><button type="button" data-q="1" aria-label="Pôr mais 1"${cheio ? " disabled" : ""}>+</button></div>
+      <strong>${sub}</strong></div>
+      <button class="sc-tira" type="button" data-tira>Tirar da sacola</button></div></li>`;
+  };
+  const desenhaSacola = f => {
+    const lista = f.querySelector(".sc-itens"), fim = f.querySelector(".sc-fim");
+    if (!itens.length) { lista.innerHTML = `<li class="sc-vazia">Sua sacola está vazia.<br><br><button class="btn" type="button" data-fecha-sc>Ver as peças</button></li>`; fim.hidden = true; return; }
+    fim.hidden = false;
+    lista.innerHTML = itens.map(linhaItem).join("");
+    const comPreco = itens.filter(i => peca(i.id)?.preco != null), semPreco = itens.length - comPreco.length;
+    f.querySelector("#sc-soma").textContent = brl(comPreco.reduce((s, i) => s + peca(i.id).preco * i.qtd, 0));
+    f.querySelector("#sc-nota").textContent = semPreco ? `+ ${semPreco} ${semPreco === 1 ? "peça" : "peças"} com preço a consultar. A loja confirma o valor final no WhatsApp.` : "A loja confirma o pedido e o frete no WhatsApp.";
+    f.querySelector("#sc-qt").textContent = `${total()} ${total() === 1 ? "peça" : "peças"}`;
+  };
+  const abreSacola = () => {
+    limpa();
+    const f = abre(`<div class="sc-gaveta" role="dialog" aria-modal="true" aria-labelledby="sc-t">
+      <header><h2 id="sc-t">Sua sacola</h2><button class="sc-x" type="button" data-fecha-sc aria-label="Fechar a sacola">×</button></header>
+      <ul class="sc-itens"></ul>
+      <div class="sc-fim">
+        <div class="sc-total"><span>Total · <span id="sc-qt"></span></span><b id="sc-soma"></b></div>
+        <p class="sc-nota" id="sc-nota"></p>
+        <div class="sc-campos">
+          <label>Seu nome<input id="sc-nome" autocomplete="name" maxlength="60" placeholder="opcional"></label>
+          <label>Como quer receber<select id="sc-receber"><option>Retirar na loja</option><option>Entrega em Itacoatiara</option><option>Envio para outra cidade</option></select></label>
+        </div>
+        <a class="btn" id="sc-enviar" href="#" target="_blank" rel="noopener"><svg class="ic-sacola" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Z"/></svg>Finalizar pelo WhatsApp</a>
+        <button class="sc-esvazia" type="button" id="sc-limpa">Esvaziar a sacola</button>
+      </div></div>`);
+    try { const d = JSON.parse(localStorage.getItem("asmoda_dados")) || {}; if (d.nome) f.querySelector("#sc-nome").value = d.nome; if (d.receber) f.querySelector("#sc-receber").value = d.receber; } catch (e) {}
+    desenhaSacola(f);
+    f.querySelector(".sc-itens").addEventListener("click", e => {
+      const li = e.target.closest(".sc-item"); if (!li) return; const i = itens[+li.dataset.n];
+      const q = e.target.closest("[data-q]");
+      if (q) { const p = peca(i.id); const d = +q.dataset.q; if (d > 0 && naSacola(i.id) >= maximo(p)) return; i.qtd += d; if (i.qtd <= 0) itens.splice(+li.dataset.n, 1); }
+      else if (e.target.closest("[data-tira]")) itens.splice(+li.dataset.n, 1);
+      else return;
+      salva(); atualiza(); desenhaSacola(f);
+      const mesmo = f.querySelector(`.sc-item[data-n="${li.dataset.n}"] [data-q="${q?.dataset.q}"]`); (mesmo || f.querySelector(".sc-x")).focus();
+    });
+    f.querySelector("#sc-limpa").onclick = () => { if (!confirm("Tirar todas as peças da sacola?")) return; itens = []; salva(); atualiza(); desenhaSacola(f); f.querySelector(".sc-x").focus(); };
+    f.querySelector("#sc-enviar").addEventListener("click", e => {
+      const nome = f.querySelector("#sc-nome").value.trim(), receber = f.querySelector("#sc-receber").value;
+      try { localStorage.setItem("asmoda_dados", JSON.stringify({ nome, receber })); } catch (x) {}
+      const linhas = itens.map((i, n) => { const p = peca(i.id); return `${n + 1}. ${p.nome}${i.tam ? " · Tam. " + i.tam : ""}${p.cor ? " · " + p.cor : ""} · ${i.qtd} un.${p.preco != null ? " · " + brl(p.preco * i.qtd) : " · preço a consultar"}`; });
+      const comPreco = itens.filter(i => peca(i.id)?.preco != null), semPreco = itens.length - comPreco.length;
+      const soma = brl(comPreco.reduce((s, i) => s + peca(i.id).preco * i.qtd, 0));
+      const msg = `Olá! Vim pelo site e quero fazer este pedido:\n\n${linhas.join("\n")}\n\nTotal: ${soma}${semPreco ? " + peças com preço a consultar" : ""}\nComo quero receber: ${receber}${nome ? "\nMeu nome: " + nome : ""}\n\nPode confirmar se tem tudo?`;
+      e.currentTarget.href = wa(msg);
+    });
+    setTimeout(() => f.querySelector(".sc-x").focus(), 50);
+  };
+  flut.addEventListener("click", abreSacola);
+  grade.addEventListener("click", e => {
+    const b = e.target.closest("[data-sacola]"); if (!b) return;
+    const p = peca(b.dataset.sacola); if (!p) return;
+    if (tamanhosDe(p).length > 1) return escolheTamanho(p);
+    if (poe(p.id, tamanhosDe(p)[0] || "")) { confirmaBotao(p.id); aviso(`${p.nome} foi para a sacola.`); }
+  });
+  atualiza();
+  return { limpa, atualiza, abrir: abreSacola };
+})();
+const desenhaAntes = V.desenha;
+V.desenha = function () { desenhaAntes(); S.limpa(); S.atualiza(); };
+
 /* 3 pontinhos */
 const pBtn = document.getElementById("pontos-btn"), pMenu = document.getElementById("menu-mais");
 const fechaMenu = () => { pMenu.hidden = true; pBtn.setAttribute("aria-expanded", "false"); };
@@ -592,6 +778,7 @@ const abreDono = alvo => async () => {
 };
 document.getElementById("menu-dono").addEventListener("click", abreDono("pecas"));
 document.getElementById("menu-estoque").addEventListener("click", abreDono("estoque"));
+document.getElementById("menu-sacola").addEventListener("click", () => { fechaMenu(); S.abrir(); });
 
 /* espelho: lâmpadas de camarim + troca de fotos */
 const reduz = matchMedia("(prefers-reduced-motion: reduce)").matches;
