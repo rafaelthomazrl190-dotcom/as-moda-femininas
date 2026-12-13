@@ -201,7 +201,9 @@ div.foto{cursor:default}
 .estoque-dono b{color:var(--tinta);font-size:15px}
 .estoque-dono.baixo{background:#FFF6DC;border-color:#EBD08A}
 .estoque-dono.zero{background:#FCE8EA;border-color:#f0c9ce;color:#8A0F1C}
-.ultimas{margin:-2px 0 10px;font-size:13px;font-weight:700;color:var(--vermelho)}
+.estoque-cli{display:flex;align-items:center;gap:7px;margin:-2px 0 10px;font-size:13px;font-weight:600;color:#1F7A4D}
+.estoque-cli i{width:8px;height:8px;border-radius:50%;background:currentColor;flex:none}
+.estoque-cli.pouco{color:var(--vermelho);font-weight:700}
 /* sacola */
 .ic-sacola{width:18px;height:18px;flex:none}
 .look .btn.posto{background:#1F7A4D;border-color:#1F7A4D}
@@ -224,6 +226,7 @@ div.foto{cursor:default}
 .sc-item img{width:64px;height:84px;object-fit:cover;border-radius:10px}
 .sc-item h3{font:600 15px/1.25 var(--sans);margin:0}
 .sc-item p{margin:3px 0 0;font-size:13px;color:var(--tinta-2)}
+.sc-item p.sc-disp{color:#1F7A4D;font-weight:600;font-size:12.5px}
 .sc-item .linha{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;flex-wrap:wrap}
 .sc-qtd{display:flex;align-items:center;gap:2px;border:1px solid var(--linha);border-radius:999px;background:#fff}
 .sc-qtd button{width:38px;height:38px;border:0;background:none;font:700 18px var(--sans);color:var(--tinta);cursor:pointer;border-radius:50%}
@@ -590,7 +593,7 @@ function cartao(p, i) {
         ${botaoVenda}
         <button type="button" data-acao="remover" class="perigo">Remover</button>
       </div>` : "";
-  const ultimas = !V.dono && qtd != null && qtd > 0 && qtd <= 3 ? `<p class="ultimas">${qtd === 1 ? "Última unidade" : `Últimas ${qtd} unidades`}</p>` : "";
+  const ultimas = !V.dono && qtd != null && qtd > 0 ? `<p class="estoque-cli${qtd <= 3 ? " pouco" : ""}"><i aria-hidden="true"></i>${qtd === 1 ? "Última unidade em estoque" : qtd <= 3 ? `Últimas ${qtd} unidades em estoque` : `${qtd} unidades em estoque`}</p>` : "";
   return `<article class="look rv${vendida ? " vendida" : ""}" data-id="${esc(p.id)}" style="--d:${(i % 4) * 0.06}s">
     ${abre}
       <img class="frente" src="${esc(fotoDe(p, "frente"))}" alt="${esc(p.nome)}" width="900" height="1200" loading="lazy" decoding="async">
@@ -696,7 +699,7 @@ const S = window.SACOLA = (() => {
   const escolheTamanho = p => {
     const tams = tamanhosDe(p); let escolhido = "";
     const f = abre(`<div class="sc-tam" role="dialog" aria-modal="true" aria-labelledby="sc-tt">
-      <h2 id="sc-tt">Qual tamanho?</h2><p>${esc(p.nome)}</p>
+      <h2 id="sc-tt">Qual tamanho?</h2><p>${esc(p.nome)}${temEstoque(p) ? ` · <b style="color:${maximo(p) <= 3 ? "var(--vermelho)" : "#1F7A4D"}">${maximo(p) === 1 ? "1 unidade" : maximo(p) + " unidades"} em estoque</b>` : ""}</p>
       <div class="sc-opcoes" role="group" aria-label="Tamanhos">${tams.map(t => `<button type="button" aria-pressed="false" data-t="${esc(t)}">${esc(t)}</button>`).join("")}</div>
       <button class="btn" type="button" id="sc-ok" disabled>Pôr na sacola</button>
       <button class="sc-esvazia" type="button" data-fecha-sc style="display:block;margin:10px auto 0">Cancelar</button></div>`, true);
@@ -710,7 +713,7 @@ const S = window.SACOLA = (() => {
     const sub = p.preco != null ? brl(p.preco * i.qtd) : "Preço a consultar";
     const cheio = naSacola(i.id) >= maximo(p);
     return `<li class="sc-item" data-n="${n}"><img src="${esc(fotoDe(p, "frente"))}" alt="">
-      <div><h3>${esc(p.nome)}</h3><p>${[i.tam ? "Tam. " + esc(i.tam) : "", p.cor ? esc(p.cor) : "", p.preco != null ? brl(p.preco) + " cada" : ""].filter(Boolean).join(" · ")}</p>
+      <div><h3>${esc(p.nome)}</h3><p>${[i.tam ? "Tam. " + esc(i.tam) : "", p.cor ? esc(p.cor) : "", p.preco != null ? brl(p.preco) + " cada" : ""].filter(Boolean).join(" · ")}</p>${temEstoque(p) ? `<p class="sc-disp">${maximo(p) === 1 ? "1 unidade em estoque" : maximo(p) + " unidades em estoque"}</p>` : ""}
       <div class="linha"><div class="sc-qtd"><button type="button" data-q="-1" aria-label="Tirar 1">−</button><span aria-live="polite">${i.qtd}</span><button type="button" data-q="1" aria-label="Pôr mais 1"${cheio ? " disabled" : ""}>+</button></div>
       <strong>${sub}</strong></div>
       <button class="sc-tira" type="button" data-tira>Tirar da sacola</button></div></li>`;
