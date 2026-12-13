@@ -5,15 +5,15 @@
   "categoria": "Vestidos",
   "cor": "Vermelho",
   "cor_hex": "#ff0000",
-  "preco": 100,
-  "preco_antigo": 140,
+  "preco": 175,
+  "preco_antigo": null,
   "tamanhos": "P",
   "frente": "img/look08-frente.jpg",
   "costas": "img/look08-costas.jpg",
   "status": "disponivel",
   "destaque": true,
   "criado": "2026-12-12",
-  "estoque": 2
+  "estoque": 1
  },
  {
   "id": "look05",
